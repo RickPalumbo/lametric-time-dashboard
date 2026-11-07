@@ -1,0 +1,12 @@
+# File di ambiente con credenziali e segreti
+.env
+.env.local
+
+# Archivio locale cifrato, configurazioni personali e log operativi
+data/*
+!data/.gitkeep
+
+# Dipendenze e file di sistema
+node_modules/
+Thumbs.db
+.DS_Store

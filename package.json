@@ -1,0 +1,15 @@
+{
+  "name": "lametric-time-pre2022-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard web locale in italiano per il controllo e la personalizzazione di LaMetric TIME (modelli precedenti al 2022) tramite API ufficiale v2 e My Data DIY.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true,
+  "license": "MIT"
+}
