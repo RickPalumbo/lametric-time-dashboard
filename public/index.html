@@ -170,17 +170,31 @@
               </div>
             </div>
 
-            <!-- Selettore Semplice del Budget Giornaliero per calcolare la % rimasta -->
+            <!-- Selettore Quota Reale Antigravity & Budget -->
             <div class="budget-bar">
-              <label for="agy-budget-select">Obiettivo / Soglia giornaliera per il calcolo della %:</label>
-              <div class="budget-controls">
-                <select id="agy-budget-select">
-                  <option value="500000">500k token / giorno</option>
-                  <option value="1000000">1M token / giorno</option>
-                  <option value="2000000" selected>2M token / giorno</option>
-                  <option value="5000000">5M token / giorno</option>
-                  <option value="10000000">10M token / giorno</option>
-                </select>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <label for="agy-quota-input" style="font-weight:600;">
+                  🎯 Sincronizza Quota Antigravity (% visualizzata sul LaMetric):
+                </label>
+                <div class="quota-presets" style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-secondary btn-agy-preset" data-pct="98" data-label="Limite 5 Ore (98%)">
+                    🟢 98% (5h Limit)
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary btn-agy-preset" data-pct="89" data-label="Gemini 4 Argon (89%)">
+                    🟢 89% (Argon)
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary btn-agy-preset" data-pct="99" data-label="Limite Settimanale (99%)">
+                    🟢 99% (Weekly)
+                  </button>
+                </div>
+              </div>
+
+              <div class="budget-controls" style="margin-top:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="number" id="agy-quota-input" min="0" max="100" value="98" style="width:75px; text-align:center; font-weight:700;" />
+                  <span>% RIMASTO</span>
+                  <button type="button" id="btn-save-quota" class="btn btn-sm btn-primary">Applica %</button>
+                </div>
                 <button type="button" id="btn-agy-notify" class="btn btn-primary">
                   📺 Mostra Ora sul LaMetric
                 </button>
@@ -188,6 +202,9 @@
                   ✓ Imposta nei 3 Frame di My Data DIY
                 </button>
               </div>
+              <p class="help-text" style="margin:6px 0 0; font-size:0.78rem;">
+                💡 <em>Nota:</em> Google Antigravity gestisce le quote tramite limiti a tempo (5h limit e Weekly limit) come mostrato nella finestra <em>Usage</em> del tuo IDE. Qui imposti la % reale che desideri visualizzare con l'anello verde, mentre i frame successivi mostrano i token effettivi scambiati oggi e in totale.
+              </p>
             </div>
           </div>
 

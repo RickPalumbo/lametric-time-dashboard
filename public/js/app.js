@@ -975,7 +975,7 @@ async function refreshAntigravityMetrics(updateSimulator = false) {
     setText('agy-card-remaining', `${pctRem}%`);
     setText(
       'agy-card-used-sub',
-      `Usato oggi: ${m.percentUsed}% del budget (${m.formatted.dailyBudget}/giorno)`
+      m.quotaLabel ? m.quotaLabel : `Usato oggi: ${m.percentUsed}% del budget`
     );
 
     setText('agy-token-today', m.formatted.today);
@@ -983,10 +983,10 @@ async function refreshAntigravityMetrics(updateSimulator = false) {
     setText('agy-token-total', `${m.formatted.total} (${m.totalTokens.toLocaleString('it-IT')})`);
     setText('agy-token-display', m.formatted.displayShort);
 
-    // 4. Sincronizza selettore budget giornaliero
-    const budgetSelect = document.getElementById('agy-budget-select');
-    if (budgetSelect && m.dailyBudgetTokens) {
-      budgetSelect.value = String(m.dailyBudgetTokens);
+    // 4. Sincronizza input quota
+    const quotaInput = document.getElementById('agy-quota-input');
+    if (quotaInput && m.quotaPercent !== undefined) {
+      quotaInput.value = String(m.quotaPercent);
     }
 
     // 5. Se richiesto (es. all'avvio o al cambio budget), mostra subito sul simulatore LED 37x8
@@ -1625,23 +1625,43 @@ function bindEventListeners() {
   document.getElementById('btn-sync-ha')?.addEventListener('click', () => syncHa(false));
   document.getElementById('btn-sync-ha-notify')?.addEventListener('click', () => syncHa(true));
 
-  // Modulo Google Antigravity Token & Budget Giornaliero
+  // Modulo Google Antigravity Token & Quota
   document.getElementById('btn-agy-refresh')?.addEventListener('click', async () => {
     await refreshAntigravityMetrics(true);
     await refreshMyDataConfig();
     showToast('Metriche token Antigravity e anello verde aggiornati.', 'success');
   });
 
-  document.getElementById('agy-budget-select')?.addEventListener('change', async (e) => {
-    const dailyBudgetTokens = Number(e.target.value || 2000000);
+  document.querySelectorAll('.btn-agy-preset').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pct = Number(btn.dataset.pct);
+      const label = btn.dataset.label;
+      const input = document.getElementById('agy-quota-input');
+      if (input) input.value = pct;
+      try {
+        await apiCall('/api/integrations/antigravity/settings', {
+          method: 'POST',
+          body: { mode: 'quota', quotaPercent: pct, quotaLabel: label }
+        });
+        await refreshAntigravityMetrics(true);
+        await refreshMyDataConfig();
+        showToast(`Quota ${label} impostata al ${pct}% e sincronizzata con l'anello verde!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+
+  document.getElementById('btn-save-quota')?.addEventListener('click', async () => {
+    const pct = Number(document.getElementById('agy-quota-input')?.value || 98);
     try {
       await apiCall('/api/integrations/antigravity/settings', {
         method: 'POST',
-        body: { dailyBudgetTokens }
+        body: { mode: 'quota', quotaPercent: pct, quotaLabel: `Quota impostata (${pct}%)` }
       });
       await refreshAntigravityMetrics(true);
       await refreshMyDataConfig();
-      showToast('Soglia giornaliera aggiornata: percentuale e barretta circolare verde ricalcolate!', 'success');
+      showToast(`Quota impostata al ${pct}%!`, 'success');
     } catch (err) {
       showToast(err.message, 'error');
     }

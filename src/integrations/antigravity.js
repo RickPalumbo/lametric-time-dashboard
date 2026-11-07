@@ -157,7 +157,10 @@ class AntigravityTokenService {
     this.cachedMetrics = null;
     this.lastReadTime = 0;
     this.settings = {
-      dailyBudgetTokens: 2000000, // Default: 2.0M token giornalieri
+      mode: 'quota', // 'quota' (Quota reale del piano Antigravity: 5h limit / weekly limit) o 'budget' (calcolo token grezzi)
+      quotaPercent: 98, // Predefinito sul 5h limit reale (es. 98% left)
+      quotaLabel: 'Limite 5h (98%)',
+      dailyBudgetTokens: 2000000, // Budget giornaliero token grezzi
       showGoalBarOnLaMetric: true
     };
     this._loadSettings();
@@ -167,6 +170,15 @@ class AntigravityTokenService {
     try {
       if (fs.existsSync(AGY_SETTINGS_FILE)) {
         const parsed = JSON.parse(fs.readFileSync(AGY_SETTINGS_FILE, 'utf8'));
+        if (parsed.mode === 'quota' || parsed.mode === 'budget') {
+          this.settings.mode = parsed.mode;
+        }
+        if (Number.isFinite(Number(parsed.quotaPercent))) {
+          this.settings.quotaPercent = Math.max(0, Math.min(100, Math.round(Number(parsed.quotaPercent))));
+        }
+        if (parsed.quotaLabel) {
+          this.settings.quotaLabel = String(parsed.quotaLabel);
+        }
         if (parsed.dailyBudgetTokens && Number(parsed.dailyBudgetTokens) >= 10000) {
           this.settings.dailyBudgetTokens = Number(parsed.dailyBudgetTokens);
         }
@@ -179,7 +191,19 @@ class AntigravityTokenService {
     }
   }
 
-  updateSettings({ dailyBudgetTokens, showGoalBarOnLaMetric } = {}) {
+  updateSettings({ mode, quotaPercent, quotaLabel, dailyBudgetTokens, showGoalBarOnLaMetric } = {}) {
+    if (mode === 'quota' || mode === 'budget') {
+      this.settings.mode = mode;
+    }
+    if (quotaPercent !== undefined) {
+      const qVal = Number(quotaPercent);
+      if (Number.isFinite(qVal)) {
+        this.settings.quotaPercent = Math.max(0, Math.min(100, Math.round(qVal)));
+      }
+    }
+    if (quotaLabel !== undefined && quotaLabel !== null) {
+      this.settings.quotaLabel = String(quotaLabel);
+    }
     if (dailyBudgetTokens !== undefined) {
       const val = Number(dailyBudgetTokens);
       if (Number.isFinite(val) && val >= 10000 && val <= 1000000000) {
@@ -298,8 +322,12 @@ class AntigravityTokenService {
       const sessionTokens = sessionInput + sessionOutput;
 
       const effectiveToday = todayTokens > 0 ? todayTokens : sessionTokens;
-      const percentUsed = Math.min(100, Math.round((effectiveToday / dailyBudgetTokens) * 100));
-      const percentRemaining = Math.max(0, 100 - percentUsed);
+      const isQuotaMode = this.settings.mode === 'quota';
+      const budgetPctUsed = Math.min(100, Math.round((effectiveToday / dailyBudgetTokens) * 100));
+      const budgetPctRemaining = Math.max(0, 100 - budgetPctUsed);
+
+      const percentRemaining = isQuotaMode ? this.settings.quotaPercent : budgetPctRemaining;
+      const percentUsed = 100 - percentRemaining;
 
       const ringIcon = generateCircularRingIcon(percentRemaining);
 
@@ -311,7 +339,7 @@ class AntigravityTokenService {
         percentRemaining: `${percentRemaining}%`,
         percentUsed: `${percentUsed}%`,
         totalWithUnit: `${formatTokenCount(totalTokens)} TOK`,
-        displayShort: `OGGI ${formatTokenCount(effectiveToday)}`,
+        displayShort: isQuotaMode ? `${percentRemaining}% RIMASTO` : `OGGI ${formatTokenCount(effectiveToday)}`,
         displayFull: `Rimasto: ${percentRemaining}% | Oggi: ${formatTokenCount(effectiveToday)} | Tot: ${formatTokenCount(totalTokens)}`
       };
 
@@ -319,9 +347,14 @@ class AntigravityTokenService {
         available: true,
         brainDir,
         latestConversationId,
+        mode: this.settings.mode,
+        quotaPercent: this.settings.quotaPercent,
+        quotaLabel: this.settings.quotaLabel,
         dailyBudgetTokens,
         percentUsed,
         percentRemaining,
+        budgetPctRemaining,
+        budgetPctUsed,
         sessionInput,
         sessionOutput,
         sessionTokens,
