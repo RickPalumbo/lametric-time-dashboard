@@ -3,51 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LaMetric TIME (Pre-2022) — Dashboard Locale</title>
+  <title>LaMetric TIME — Dashboard &amp; Token Antigravity</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Salta al contenuto principale</a>
 
-  <!-- Banner Modalità Demo sempre visibile quando attiva -->
-  <div id="demo-banner" class="demo-banner" role="status" aria-live="polite">
+  <!-- Banner Modalità Demo (visibile solo se Demo è attiva) -->
+  <div id="demo-banner" class="demo-banner hidden" role="status" aria-live="polite">
     <div class="demo-banner-inner">
-      <span class="demo-pill">MODALITÀ DEMO ATTIVA</span>
-      <span>
-        Stai interagendo con un <strong>LaMetric TIME pre-2022 simulato (LM 37X8 • OS 2.2.2)</strong>.
-        Nessun comando di rete reale viene inviato al dispositivo né a servizi esterni.
-      </span>
+      <span class="demo-pill">MODALITÀ DEMO</span>
+      <span>Simulazione attiva — nessun comando reale viene inviato al LaMetric.</span>
       <button type="button" id="btn-toggle-demo-banner" class="btn btn-sm btn-outline">
-        Passa a Modalità Reale
+        Passa a Connessione Reale
       </button>
     </div>
   </div>
 
-  <!-- Header Principale -->
+  <!-- Header Compatto e Intuitivo -->
   <header class="app-header">
     <div class="header-brand">
       <div class="led-logo" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
       </div>
       <div>
-        <h1>LaMetric TIME <span class="model-tag">Pre-2022</span></h1>
-        <p class="subtitle">Dashboard di controllo e personalizzazione via API Locale v2 (Rete LAN)</p>
+        <h1>LaMetric TIME <span class="model-tag">Controllo Locale</span></h1>
+        <p class="subtitle" id="ov-model">Connessione diretta sulla tua rete Wi-Fi</p>
       </div>
     </div>
 
     <div class="header-controls">
-      <div id="connection-indicator" class="conn-pill conn-demo" aria-live="polite">
+      <div id="connection-indicator" class="conn-pill conn-online" aria-live="polite">
         <span class="dot"></span>
-        <span id="conn-status-text">Modalità Demo</span>
+        <span id="conn-status-text">Verifica...</span>
       </div>
 
-      <label class="demo-switch" for="header-demo-toggle" title="Attiva o disattiva la Modalità Demo senza invio di comandi reali">
-        <input type="checkbox" id="header-demo-toggle" checked />
-        <span>Modalità Demo</span>
+      <label class="demo-switch" for="header-demo-toggle" title="Attiva/Disattiva simulazione senza inviare comandi">
+        <input type="checkbox" id="header-demo-toggle" />
+        <span>Demo</span>
       </label>
 
-      <button type="button" id="btn-quick-refresh" class="btn btn-secondary" title="Aggiorna stato dal dispositivo">
-        Aggiorna Stato
+      <button type="button" id="btn-quick-refresh" class="btn btn-secondary btn-sm">
+        ↻ Aggiorna
       </button>
     </div>
   </header>
@@ -56,86 +53,157 @@
   <section class="led-chassis-bar" aria-label="Anteprima Display LED 37x8 LaMetric TIME">
     <div class="led-chassis-container">
       <div class="led-chassis-info">
-        <span class="chassis-title">ANTEPRIMA MATRICE LED 37×8</span>
-        <span id="led-preview-caption" class="chassis-caption">Pronto • Modello LM 37X8 (Pre-2022)</span>
+        <span class="chassis-title">DISPLAY LAMETRIC 37×8</span>
+        <span id="led-preview-caption" class="chassis-caption">Anteprima in tempo reale</span>
       </div>
       <div class="led-matrix-wrapper">
         <canvas id="led-matrix-canvas" width="592" height="128" aria-label="Simulazione schermo a matrice LED 37 per 8 pixel"></canvas>
       </div>
       <div class="led-chassis-actions">
+        <button type="button" id="btn-cycle-agy-preview" class="btn btn-secondary btn-sm">
+          👁️ Anteprima Token
+        </button>
         <button type="button" id="btn-header-test-notif" class="btn btn-primary btn-sm">
-          Invia Notifica di Prova
+          🔔 Test Rapido
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Navigazione Principale a Sezioni Separate -->
-  <nav class="main-nav" aria-label="Sezioni della dashboard">
+  <!-- Navigazione Semplificata (4 Schede Chiare) -->
+  <nav class="main-nav" aria-label="Menu principale">
     <ul role="tablist">
-      <li><button type="button" role="tab" aria-selected="true" class="nav-tab active" data-section="panoramica">Panoramica</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="dispositivo">Dispositivo</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="notifiche">Notifiche</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="app-controlli">App e controlli</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="dati-personalizzati">Dati personalizzati</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="integrazioni">Integrazioni</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="log">Log</button></li>
-      <li><button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="guida">Guida e Limiti Pre-2022</button></li>
+      <li>
+        <button type="button" role="tab" aria-selected="true" class="nav-tab active" data-section="panoramica">
+          ⚡ Home &amp; Token
+        </button>
+      </li>
+      <li>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="notifiche-app">
+          🔔 Notifiche &amp; App
+        </button>
+      </li>
+      <li>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="dati-personalizzati">
+          📊 My Data DIY (JSON)
+        </button>
+      </li>
+      <li>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-section="impostazioni">
+          ⚙️ Dispositivo &amp; Altro
+        </button>
+      </li>
     </ul>
   </nav>
 
-  <!-- Notifica Toast Globale -->
+  <!-- Notifica Toast -->
   <div id="toast-container" class="toast-container" aria-live="assertive"></div>
 
   <!-- Contenuto Principale -->
   <main id="main-content" class="main-container">
 
     <!-- ================================================================== -->
-    <!-- SEZIONE 1: PANORAMICA (PAGINA PRINCIPALE)                          -->
+    <!-- SCHEDA 1: HOME & TOKEN ANTIGRAVITY (PULITA E VISUALE)              -->
     <!-- ================================================================== -->
-    <section id="sec-panoramica" class="tab-section active" aria-labelledby="title-panoramica">
-      <div class="section-header">
-        <div>
-          <h2 id="title-panoramica">Panoramica Principale</h2>
-          <p>Stato connessione, invio notifiche rapide e scorciatoie per le app installate sul tuo LaMetric TIME pre-2022.</p>
-        </div>
-        <div class="badge-legend">
-          <span class="cap-badge cap-supported">Supportata</span>
-          <span class="cap-badge cap-setup">Richiede configurazione</span>
-          <span class="cap-badge cap-unsupported">Non disponibile per questo modello</span>
-        </div>
-      </div>
+    <section id="sec-panoramica" class="tab-section active" aria-labelledby="title-home">
+      <h2 id="title-home" class="sr-only">Home e Monitoraggio Token Antigravity</h2>
 
+      <!-- HERO CARD: TOKEN ANTIGRAVITY CON BARRETTA CIRCOLARE VERDE -->
+      <article class="card token-hero-card">
+        <div class="token-hero-grid">
+
+          <!-- Colonna 1: Anello Circolare Verde Visivo -->
+          <div class="ring-gauge-box">
+            <div class="svg-ring-wrapper">
+              <svg class="progress-ring" width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+                <circle class="progress-ring-track" cx="75" cy="75" r="60" fill="transparent" stroke-width="13" />
+                <circle
+                  id="agy-ring-circle"
+                  class="progress-ring-fill"
+                  cx="75"
+                  cy="75"
+                  r="60"
+                  fill="transparent"
+                  stroke-width="13"
+                  stroke-dasharray="376.99"
+                  stroke-dashoffset="94"
+                />
+              </svg>
+              <div class="ring-center-label">
+                <strong id="agy-hero-remaining-pct">70%</strong>
+                <span>RIMASTO</span>
+              </div>
+            </div>
+            <div class="mini-8x8-preview">
+              <img id="agy-8x8-icon-img" alt="Icona 8x8 LaMetric" width="32" height="32" />
+              <span>Icona 8×8 inviata al LaMetric</span>
+            </div>
+          </div>
+
+          <!-- Colonna 2: I 3 Dati Chiave (Quanto manca %, Usati Oggi, Usati in Totale) -->
+          <div class="token-metrics-column">
+            <div class="token-hero-header">
+              <div>
+                <h3>Token Google Antigravity</h3>
+                <p class="help-text">Aggiornamento automatico sul tuo LaMetric TIME con barretta circolare verde</p>
+              </div>
+              <button type="button" id="btn-agy-refresh" class="btn btn-secondary btn-sm">↻ Aggiorna</button>
+            </div>
+
+            <div class="token-stat-cards">
+              <div class="token-stat-box stat-green">
+                <span class="stat-label">1. Utilizzo Rimanente</span>
+                <strong class="stat-big" id="agy-card-remaining">70%</strong>
+                <small id="agy-card-used-sub">Usato: 30% del budget</small>
+              </div>
+
+              <div class="token-stat-box">
+                <span class="stat-label">2. Utilizzati OGGI</span>
+                <strong class="stat-big" id="agy-token-today">—</strong>
+                <small id="agy-token-session">Sessione: —</small>
+              </div>
+
+              <div class="token-stat-box">
+                <span class="stat-label">3. Utilizzati in TOTALE</span>
+                <strong class="stat-big" id="agy-token-total">—</strong>
+                <small>Storico complessivo</small>
+              </div>
+            </div>
+
+            <!-- Selettore Semplice del Budget Giornaliero per calcolare la % rimasta -->
+            <div class="budget-bar">
+              <label for="agy-budget-select">Obiettivo / Soglia giornaliera per il calcolo della %:</label>
+              <div class="budget-controls">
+                <select id="agy-budget-select">
+                  <option value="500000">500k token / giorno</option>
+                  <option value="1000000">1M token / giorno</option>
+                  <option value="2000000" selected>2M token / giorno</option>
+                  <option value="5000000">5M token / giorno</option>
+                  <option value="10000000">10M token / giorno</option>
+                </select>
+                <button type="button" id="btn-agy-notify" class="btn btn-primary">
+                  📺 Mostra Ora sul LaMetric
+                </button>
+                <button type="button" id="btn-agy-add-mydata" class="btn btn-secondary">
+                  ✓ Imposta nei 3 Frame di My Data DIY
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+      <!-- SECONDA RIGA HOME: 3 Controlli Rapidi di uso quotidiano -->
       <div class="grid-3">
-        <!-- Card 1: Stato Connessione e Dispositivo -->
+        <!-- 1. Invia un Messaggio Rapido -->
         <article class="card">
           <div class="card-header">
-            <h3>Stato Connessione e Dispositivo</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
-          </div>
-          <div id="overview-device-summary" class="stat-list">
-            <div class="stat-row"><span>Stato:</span><strong id="ov-status">In attesa di verifica...</strong></div>
-            <div class="stat-row"><span>Nome Dispositivo:</span><strong id="ov-name">—</strong></div>
-            <div class="stat-row"><span>Modello / Firmware:</span><strong id="ov-model">—</strong></div>
-            <div class="stat-row"><span>Rete Wi-Fi (SSID):</span><strong id="ov-wifi">—</strong></div>
-            <div class="stat-row"><span>Indirizzo IP LAN:</span><strong id="ov-ip">—</strong></div>
-            <div class="stat-row"><span>Luminosità / Volume:</span><strong id="ov-av">—</strong></div>
-          </div>
-          <div class="card-actions">
-            <button type="button" id="btn-ov-verify" class="btn btn-primary">Verifica Connessione</button>
-            <button type="button" class="btn btn-secondary" data-goto="dispositivo">Configura IP / API Key</button>
-          </div>
-        </article>
-
-        <!-- Card 2: Notifica Rapida -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Notifica Rapida</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
+            <h3>💬 Messaggio Rapido</h3>
           </div>
           <form id="quick-notif-form" class="form-stack">
             <div class="form-group">
-              <label for="quick-notif-text">Testo del messaggio</label>
+              <label for="quick-notif-text">Scrivi un testo da far scorrere sul LaMetric</label>
               <input type="text" id="quick-notif-text" maxlength="180" value="Ciao dal PC!" required />
             </div>
             <div class="form-row">
@@ -144,899 +212,541 @@
                 <select id="quick-notif-icon"></select>
               </div>
               <div class="form-group">
-                <label for="quick-notif-cycles">Cicli (Durata)</label>
+                <label for="quick-notif-cycles">Durata</label>
                 <select id="quick-notif-cycles">
-                  <option value="1">1 ciclo (Standard)</option>
-                  <option value="2" selected>2 cicli</option>
-                  <option value="3">3 cicli</option>
-                  <option value="0">0 (Fissa finché non chiusa)</option>
+                  <option value="1">1 passaggio</option>
+                  <option value="2" selected>2 passaggi</option>
+                  <option value="3">3 passaggi</option>
+                  <option value="0">Fisso sullo schermo</option>
                 </select>
               </div>
             </div>
-            <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Invia Subito</button>
-              <button type="button" id="btn-quick-test" class="btn btn-secondary">Notifica di Prova</button>
-            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Invia al Display</button>
           </form>
         </article>
 
-        <!-- Card 3: App / Widget Disponibili e Navigazione Rapida -->
+        <!-- 2. Luminosità e Volume -->
         <article class="card">
           <div class="card-header">
-            <h3>App e Widget Disponibili</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
-          </div>
-          <p class="help-text">Scorri tra le app sul display del LaMetric o attiva un widget con un clic:</p>
-          <div class="app-switcher-bar">
-            <button type="button" id="btn-ov-prev-app" class="btn btn-secondary">◀ App Precedente</button>
-            <button type="button" id="btn-ov-next-app" class="btn btn-secondary">App Successiva ▶</button>
-          </div>
-          <div id="overview-apps-list" class="mini-apps-list" aria-live="polite"></div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-outline" data-goto="app-controlli">Tutti i controlli App (Radio/Timer)</button>
-          </div>
-        </article>
-      </div>
-
-      <!-- Avviso trasparente sulle differenze del modello pre-2022 -->
-      <article class="card notice-card">
-        <div class="card-header">
-          <h3>Nota importante per i modelli LaMetric TIME precedenti al 2022</h3>
-          <span class="cap-badge cap-unsupported">Web Configurator integrato assente sul firmware pre-2022</span>
-        </div>
-        <p>
-          A differenza dei modelli LaMetric TIME prodotti dal 2022 in poi (che dispongono di un portale web interno sull’IP del dispositivo),
-          <strong>i modelli precedenti al 2022 non hanno alcuna interfaccia web integrata</strong>: aprendo <code>http://&lt;IP_LAMETRIC&gt;:8080</code> nel browser si ottiene solo una risposta JSON grezza dell’API che richiede autenticazione Basic.
-          Questa dashboard sul tuo PC risolve il limite comunicando direttamente con l’<strong>API Locale ufficiale v2</strong> del tuo dispositivo e ospitando il server locale per <strong>My Data DIY</strong>.
-        </p>
-      </article>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SEZIONE 2: DISPOSITIVO                                             -->
-    <!-- ================================================================== -->
-    <section id="sec-dispositivo" class="tab-section" aria-labelledby="title-dispositivo">
-      <div class="section-header">
-        <div>
-          <h2 id="title-dispositivo">Configurazione e Controllo Dispositivo</h2>
-          <p>Imposta l’indirizzo IP e la Device API Key del tuo LaMetric TIME e gestisci display, volume e Bluetooth.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <!-- Form Connessione e Credenziali Protette -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Connessione LAN e Credenziali API</h3>
-            <span id="conn-card-badge" class="cap-badge cap-setup">Richiede configurazione</span>
-          </div>
-          <form id="device-conn-form" class="form-stack">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cfg-ip">Indirizzo IP Locale del LaMetric</label>
-                <input type="text" id="cfg-ip" placeholder="es. 192.168.1.50" autocomplete="off" />
-                <small>Solo indirizzi di rete locale (192.168.x.x, 10.x.x.x, 172.16-31.x.x).</small>
-              </div>
-              <div class="form-group">
-                <label for="cfg-protocol">Protocollo / Porta API v2</label>
-                <select id="cfg-protocol">
-                  <option value="http:8080">HTTP — Porta 8080 (Consigliato in LAN)</option>
-                  <option value="https:4343">HTTPS — Porta 4343 (Certificato self-signed)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cfg-apikey">
-                  Device API Key (Utente: <code>dev</code>)
-                  <span id="apikey-badge" class="status-tag">Non salvata</span>
-                </label>
-                <input type="password" id="cfg-apikey" placeholder="Incolla nuova API Key (lascia vuoto per mantenere l'attuale)" autocomplete="new-password" />
-                <small>
-                  Recuperabile da <code>developer.lametric.com</code> → <em>My Devices</em>. Non viene mai salvata in chiaro nel codice né nei log.
-                </small>
-              </div>
-              <div class="form-group">
-                <label for="cfg-timeout">Timeout Richieste (ms)</label>
-                <input type="number" id="cfg-timeout" min="1000" max="30000" step="500" value="5000" />
-              </div>
-            </div>
-
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="cfg-persist-secrets" checked />
-                <span>Salva l’API Key nell’archivio locale cifrato (AES-256-GCM in <code>data/secrets.enc.json</code>). Se deselezionato, resta solo in memoria RAM fino alla chiusura.</span>
-              </label>
-            </div>
-
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="cfg-demo-mode" checked />
-                <span><strong>Modalità Demo</strong> (Simula il LaMetric pre-2022 senza inviare comandi reali sulla rete)</span>
-              </label>
-            </div>
-
-            <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Salva Configurazione</button>
-              <button type="button" id="btn-verify-conn" class="btn btn-secondary">Verifica Connessione Ora</button>
-              <button type="button" id="btn-clear-apikey" class="btn btn-danger-outline">Rimuovi API Key</button>
-            </div>
-          </form>
-        </article>
-
-        <!-- Stato Hardware & Wi-Fi (Sola lettura) -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Informazioni Hardware e Rete Wi-Fi</h3>
-            <span class="cap-badge cap-supported">Supportata (GET /api/v2/device)</span>
-          </div>
-          <div class="stat-list">
-            <div class="stat-row"><span>Nome Dispositivo:</span><strong id="dev-name">—</strong></div>
-            <div class="stat-row"><span>Modello Hardware:</span><strong id="dev-model">—</strong></div>
-            <div class="stat-row"><span>Versione Firmware (OS):</span><strong id="dev-os">—</strong></div>
-            <div class="stat-row"><span>Numero di Serie:</span><strong id="dev-serial">—</strong></div>
-            <div class="stat-row"><span>Rete Wi-Fi (ESSID):</span><strong id="dev-wifi-ssid">—</strong></div>
-            <div class="stat-row"><span>IP / Netmask:</span><strong id="dev-wifi-ip">—</strong></div>
-            <div class="stat-row"><span>Potenza Segnale Wi-Fi:</span><strong id="dev-wifi-rssi">—</strong></div>
-            <div class="stat-row"><span>Indirizzo MAC Wi-Fi:</span><strong id="dev-wifi-mac">—</strong></div>
-          </div>
-
-          <div class="limit-callout">
-            <span class="cap-badge cap-unsupported">Non disponibile per questo modello</span>
-            <p>
-              <strong>Cambio rete Wi-Fi via Web:</strong> L’endpoint <code>/api/v2/device/wifi</code> è di <strong>sola lettura (GET)</strong>.
-              Sui modelli precedenti al 2022 non è possibile cambiare SSID o password Wi-Fi da browser; occorre utilizzare l’app mobile LaMetric Time.
-            </p>
-          </div>
-        </article>
-      </div>
-
-      <div class="grid-3">
-        <!-- Controllo Display -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Display e Luminosità</h3>
-            <span class="cap-badge cap-supported">Supportata (PUT /api/v2/device/display)</span>
+            <h3>🔆 Luminosità &amp; Volume</h3>
           </div>
           <form id="display-form" class="form-stack">
             <div class="form-group">
-              <label for="disp-brightness">Luminosità: <strong id="disp-brightness-val">65</strong>%</label>
+              <div style="display:flex; justify-content:space-between;">
+                <label for="disp-brightness">Luminosità Schermo</label>
+                <strong><span id="disp-brightness-val">65</span>%</strong>
+              </div>
               <input type="range" id="disp-brightness" min="0" max="100" value="65" />
             </div>
-            <div class="form-group">
-              <label for="disp-mode">Modalità Luminosità</label>
-              <select id="disp-mode">
-                <option value="auto">Automatica (Sensore luce ambientale)</option>
+            <div class="form-row">
+              <select id="disp-mode" aria-label="Modalità luminosità">
+                <option value="auto">Sensore Auto</option>
                 <option value="manual">Manuale</option>
               </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Applica al Display</button>
-          </form>
-        </article>
-
-        <!-- Controllo Audio -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Audio e Volume</h3>
-            <span class="cap-badge cap-supported">Supportata (PUT /api/v2/device/audio)</span>
-          </div>
-          <form id="audio-form" class="form-stack">
-            <div class="form-group">
-              <label for="audio-volume">Volume Altoparlante: <strong id="audio-volume-val">45</strong>%</label>
-              <input type="range" id="audio-volume" min="0" max="100" value="45" />
-            </div>
-            <p class="help-text">Regola il volume di notifiche, sveglia e streaming radio (0 = Muto, 100 = Massimo).</p>
-            <button type="submit" class="btn btn-primary">Applica Volume</button>
-          </form>
-        </article>
-
-        <!-- Controllo Bluetooth -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Altoparlante Bluetooth</h3>
-            <span class="cap-badge cap-supported">Supportata (PUT /api/v2/device/bluetooth)</span>
-          </div>
-          <form id="bluetooth-form" class="form-stack">
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="bt-active" />
-                <span>Bluetooth Attivo</span>
-              </label>
-            </div>
-            <div class="form-group">
-              <label for="bt-name">Nome Bluetooth visibile</label>
-              <input type="text" id="bt-name" maxlength="32" placeholder="es. LM0001" />
-              <small id="bt-mac-info">MAC Bluetooth: —</small>
-            </div>
-            <button type="submit" class="btn btn-primary">Aggiorna Bluetooth</button>
-          </form>
-        </article>
-      </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SEZIONE 3: NOTIFICHE                                               -->
-    <!-- ================================================================== -->
-    <section id="sec-notifiche" class="tab-section" aria-labelledby="title-notifiche">
-      <div class="section-header">
-        <div>
-          <h2 id="title-notifiche">Gestione Notifiche Locali</h2>
-          <p>Invia notifiche personalizzate a <code>POST /api/v2/device/notifications</code> e gestisci la coda di visualizzazione sul dispositivo.</p>
-        </div>
-        <button type="button" id="btn-notif-section-test" class="btn btn-secondary">Invia Notifica di Prova</button>
-      </div>
-
-      <div class="grid-2">
-        <!-- Costruttore Notifica Completo -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Invia Nuova Notifica</h3>
-            <span class="cap-badge cap-supported">Supportata (POST /api/v2/device/notifications)</span>
-          </div>
-
-          <form id="full-notif-form" class="form-stack">
-            <div class="form-group">
-              <label for="notif-text">Testo della notifica</label>
-              <input type="text" id="notif-text" maxlength="180" value="Riunione tra 10 minuti" required />
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="notif-icon-select">Icona Predefinita</label>
-                <select id="notif-icon-select"></select>
-              </div>
-              <div class="form-group">
-                <label for="notif-icon-custom">Oppure ID Icona / Base64 8×8</label>
-                <input type="text" id="notif-icon-custom" placeholder="es. i2867, a2867 o data:image/png;base64,..." />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="notif-priority">Priorità (<code>priority</code>)</label>
-                <select id="notif-priority">
-                  <option value="info" selected>info — Normale</option>
-                  <option value="warning">warning — Avviso importante</option>
-                  <option value="critical">critical — Critica (Interrompe screensaver)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="notif-icontype">Indicatore iniziale (<code>icon_type</code>)</label>
-                <select id="notif-icontype">
-                  <option value="none">none — Nessuno</option>
-                  <option value="info" selected>info — Icona info</option>
-                  <option value="alert">alert — Punto esclamativo rosso</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="notif-cycles">Durata sullo schermo (<code>model.cycles</code>)</label>
-                <input type="number" id="notif-cycles" min="0" max="50" value="2" />
-                <small>Numero di volte che il messaggio scorre. Imposta <strong>0</strong> per mantenerlo fisso finché non viene chiuso.</small>
-              </div>
-              <div class="form-group">
-                <label for="notif-lifetime">Scadenza in coda (<code>lifeTime</code> in ms)</label>
-                <input type="number" id="notif-lifetime" min="1000" max="86400000" step="1000" value="120000" />
-                <small>Default: 120000 ms (2 minuti). Tempo massimo di attesa in coda.</small>
-              </div>
-            </div>
-
-            <div class="info-callout">
-              <strong>Nota sulla durata nell’API v2:</strong> Nelle notifiche (<code>/api/v2/device/notifications</code>) la durata di visualizzazione è governata da <code>model.cycles</code> (cicli di animazione) e <code>lifeTime</code> (permanenza in coda in ms). Il parametro <code>duration</code> per singolo frame in millisecondi è invece specifico dell’app <em>My Data DIY</em> (disponibile nella sezione <em>Dati personalizzati</em>).
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="notif-sound-cat">Categoria Suono</label>
-                <select id="notif-sound-cat">
-                  <option value="none" selected>Nessun suono (Silenziosa)</option>
-                  <option value="notifications">Notifiche (notifications)</option>
-                  <option value="alarms">Sveglie/Allarmi (alarms)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="notif-sound-id">Suono Ufficiale (<code>sound.id</code>)</label>
-                <select id="notif-sound-id" disabled>
-                  <option value="">Seleziona prima una categoria</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="notif-sound-repeat">Ripetizioni suono</label>
-                <input type="number" id="notif-sound-repeat" min="1" max="10" value="1" disabled />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="notif-frame-mode">Tipo di Frame aggiuntivo (Opzionale)</label>
-              <select id="notif-frame-mode">
-                <option value="text" selected>Solo Testo + Icona</option>
-                <option value="goal">Aggiungi Barra di Progresso (goalData)</option>
-                <option value="chart">Aggiungi Mini-Grafico (chartData)</option>
-              </select>
-            </div>
-
-            <div id="notif-goal-fields" class="form-row hidden">
-              <div class="form-group">
-                <label for="notif-goal-start">Inizio (start)</label>
-                <input type="number" id="notif-goal-start" value="0" />
-              </div>
-              <div class="form-group">
-                <label for="notif-goal-current">Valore (current)</label>
-                <input type="number" id="notif-goal-current" value="75" />
-              </div>
-              <div class="form-group">
-                <label for="notif-goal-end">Fine (end)</label>
-                <input type="number" id="notif-goal-end" value="100" />
-              </div>
-              <div class="form-group">
-                <label for="notif-goal-unit">Unità</label>
-                <input type="text" id="notif-goal-unit" maxlength="6" value="%" />
-              </div>
-            </div>
-
-            <div id="notif-chart-fields" class="form-group hidden">
-              <label for="notif-chart-values">Valori numerici del grafico separati da virgola (min 2, max 37)</label>
-              <input type="text" id="notif-chart-values" value="12, 18, 15, 26, 32, 28, 40, 38" />
-            </div>
-
-            <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Invia Notifica al LaMetric</button>
-              <button type="button" id="btn-preview-notif-led" class="btn btn-secondary">Simula sul Display LED sopra</button>
+              <button type="submit" class="btn btn-secondary btn-sm">Applica Luce</button>
             </div>
           </form>
-        </article>
-
-        <!-- Coda Notifiche e Payload JSON Ufficiale -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Coda Notifiche sul Dispositivo</h3>
-            <span class="cap-badge cap-supported">Supportata (GET / DELETE)</span>
-          </div>
-          <div class="card-actions" style="margin-top:0; margin-bottom: 12px;">
-            <button type="button" id="btn-refresh-notifs" class="btn btn-sm btn-secondary">Aggiorna Coda</button>
-          </div>
-          <div id="notifications-queue-list" class="queue-list" aria-live="polite"></div>
 
           <hr class="divider" />
-          <h4>Anteprima Payload JSON Ufficiale (<code>POST /api/v2/device/notifications</code>)</h4>
-          <pre id="notif-json-preview" class="code-block"></pre>
+
+          <form id="audio-form" class="form-stack">
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between;">
+                <label for="audio-volume">Volume Altoparlante</label>
+                <strong><span id="audio-volume-val">45</span>%</strong>
+              </div>
+              <input type="range" id="audio-volume" min="0" max="100" value="45" />
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Applica Volume</button>
+          </form>
+        </article>
+
+        <!-- 3. Cambio App Rapido & Stato -->
+        <article class="card">
+          <div class="card-header">
+            <h3>📱 Schermata Attiva</h3>
+          </div>
+          <p class="help-text" style="margin-top:0">Cambia l’app visibile sul LaMetric:</p>
+          <div class="btn-grid-2" style="margin-bottom:12px;">
+            <button type="button" id="btn-ov-prev-app" class="btn btn-secondary">◀ Precedente</button>
+            <button type="button" id="btn-ov-next-app" class="btn btn-secondary">Successiva ▶</button>
+          </div>
+          <div id="overview-apps-list" class="mini-apps-list" aria-live="polite"></div>
+          <div class="stat-list" style="margin-top:10px; font-size:0.82rem;">
+            <div class="stat-row"><span>Dispositivo:</span><strong id="ov-name">—</strong></div>
+            <div class="stat-row"><span>Wi-Fi / IP:</span><strong id="ov-ip">—</strong></div>
+            <span id="ov-status" class="hidden"></span>
+            <span id="ov-wifi" class="hidden"></span>
+            <span id="ov-av" class="hidden"></span>
+            <span id="agy-token-display" class="hidden"></span>
+          </div>
         </article>
       </div>
     </section>
 
     <!-- ================================================================== -->
-    <!-- SEZIONE 4: APP E CONTROLLI                                         -->
+    <!-- SCHEDA 2: NOTIFICHE COMPLETE & TELECOMANDO APP                     -->
     <!-- ================================================================== -->
-    <section id="sec-app-controlli" class="tab-section" aria-labelledby="title-app-controlli">
+    <section id="sec-notifiche-app" class="tab-section" aria-labelledby="title-notifiche">
       <div class="section-header">
         <div>
-          <h2 id="title-app-controlli">App Installate e Controlli Azioni</h2>
-          <p>Controlla le app integrate documentate nell’API locale v2 (Radio, Timer, Cronometro, Sveglia/Orologio, Meteo) ed esplora tutti i widget installati.</p>
+          <h2 id="title-notifiche">Notifiche Avanzate &amp; Controllo App</h2>
+          <p>Invia avvisi con suoni e controlla Radio, Timer, Cronometro e Sveglia.</p>
         </div>
         <div class="header-btn-group">
-          <button type="button" id="btn-apps-prev" class="btn btn-secondary">◀ App Precedente</button>
-          <button type="button" id="btn-apps-next" class="btn btn-secondary">App Successiva ▶</button>
-          <button type="button" id="btn-apps-refresh" class="btn btn-primary">Rileggi App dal Dispositivo</button>
+          <button type="button" id="btn-apps-prev" class="btn btn-secondary btn-sm">◀ App Prec.</button>
+          <button type="button" id="btn-apps-next" class="btn btn-secondary btn-sm">App Succ. ▶</button>
+          <button type="button" id="btn-notif-section-test" class="btn btn-primary btn-sm">🔔 Invia Test</button>
         </div>
       </div>
 
-      <!-- Controlli Rapidi Documentati per le 5 App Integrate -->
+      <!-- Telecomando App Integrate -->
       <div class="grid-3">
         <!-- Radio -->
         <article class="card">
           <div class="card-header">
-            <h3>Radio (<code>com.lametric.radio</code>)</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
+            <h3>📻 Radio Internet</h3>
           </div>
-          <p class="help-text">Azioni documentate: <code>radio.play</code>, <code>radio.stop</code>, <code>radio.next</code>, <code>radio.prev</code>.</p>
           <div class="btn-grid-2">
-            <button type="button" class="btn btn-primary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.play" data-confirm="">▶ Avvia Radio</button>
-            <button type="button" class="btn btn-danger-outline app-action-btn" data-pkg="com.lametric.radio" data-action="radio.stop" data-confirm="Vuoi interrompere la riproduzione della radio sul LaMetric?">⏹ Ferma Radio</button>
-            <button type="button" class="btn btn-secondary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.prev" data-confirm="Vuoi passare alla stazione radio precedente?">⏮ Stazione Prec.</button>
-            <button type="button" class="btn btn-secondary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.next" data-confirm="Vuoi passare alla stazione radio successiva?">⏭ Stazione Succ.</button>
+            <button type="button" class="btn btn-primary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.play" data-confirm="">▶ Play</button>
+            <button type="button" class="btn btn-danger-outline app-action-btn" data-pkg="com.lametric.radio" data-action="radio.stop" data-confirm="Vuoi fermare la radio?">⏹ Stop</button>
+            <button type="button" class="btn btn-secondary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.prev" data-confirm="Passare alla stazione precedente?">⏮ Stazione Prec.</button>
+            <button type="button" class="btn btn-secondary app-action-btn" data-pkg="com.lametric.radio" data-action="radio.next" data-confirm="Passare alla stazione successiva?">⏭ Stazione Succ.</button>
           </div>
-          <small class="help-text">Nota: l’elenco degli URL delle stazioni si modifica dall’app mobile LaMetric.</small>
         </article>
 
-        <!-- Timer / Countdown -->
+        <!-- Timer -->
         <article class="card">
           <div class="card-header">
-            <h3>Timer (<code>com.lametric.countdown</code>)</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
+            <h3>⏲️ Timer Conto alla Rovescia</h3>
           </div>
           <form id="timer-config-form" class="form-stack">
             <div class="form-row">
               <div class="form-group">
-                <label for="timer-seconds">Durata (secondi)</label>
+                <label for="timer-seconds">Secondi</label>
                 <input type="number" id="timer-seconds" min="1" max="86400" value="300" required />
               </div>
-              <div class="form-group checkbox-group" style="padding-top: 22px;">
-                <label>
-                  <input type="checkbox" id="timer-start-now" checked />
-                  <span>Avvia subito</span>
-                </label>
+              <div class="form-group checkbox-group" style="padding-top:24px;">
+                <label><input type="checkbox" id="timer-start-now" checked /> <span>Avvia subito</span></label>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Imposta Durata (<code>countdown.configure</code>)</button>
+            <button type="submit" class="btn btn-primary btn-sm">Imposta Timer</button>
           </form>
-          <div class="btn-grid-3" style="margin-top: 10px;">
+          <div class="btn-grid-3" style="margin-top:8px;">
             <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.countdown" data-action="countdown.start" data-confirm="">▶ Avvia</button>
-            <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.countdown" data-action="countdown.pause" data-confirm="Vuoi mettere in pausa il timer?">⏸ Pausa</button>
-            <button type="button" class="btn btn-danger-outline btn-sm app-action-btn" data-pkg="com.lametric.countdown" data-action="countdown.reset" data-confirm="Vuoi azzerare il timer?">↺ Reset</button>
+            <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.countdown" data-action="countdown.pause" data-confirm="Mettere in pausa il timer?">⏸ Pausa</button>
+            <button type="button" class="btn btn-danger-outline btn-sm app-action-btn" data-pkg="com.lametric.countdown" data-action="countdown.reset" data-confirm="Azzerare il timer?">↺ Reset</button>
           </div>
         </article>
 
-        <!-- Cronometro & Meteo -->
+        <!-- Cronometro, Meteo e Sveglia -->
         <article class="card">
           <div class="card-header">
-            <h3>Cronometro e Meteo</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
+            <h3>⏱️ Cronometro &amp; Meteo</h3>
           </div>
-          <p class="help-text"><strong>Cronometro (<code>com.lametric.stopwatch</code>):</strong></p>
-          <div class="btn-grid-3">
+          <div class="btn-grid-3" style="margin-bottom:12px;">
             <button type="button" class="btn btn-primary btn-sm app-action-btn" data-pkg="com.lametric.stopwatch" data-action="stopwatch.start" data-confirm="">▶ Avvia</button>
-            <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.stopwatch" data-action="stopwatch.pause" data-confirm="Vuoi mettere in pausa il cronometro?">⏸ Pausa</button>
-            <button type="button" class="btn btn-danger-outline btn-sm app-action-btn" data-pkg="com.lametric.stopwatch" data-action="stopwatch.reset" data-confirm="Vuoi azzerare il cronometro?">↺ Reset</button>
+            <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.stopwatch" data-action="stopwatch.pause" data-confirm="Mettere in pausa il cronometro?">⏸ Pausa</button>
+            <button type="button" class="btn btn-danger-outline btn-sm app-action-btn" data-pkg="com.lametric.stopwatch" data-action="stopwatch.reset" data-confirm="Azzerare il cronometro?">↺ Reset</button>
           </div>
-          <hr class="divider" />
-          <p class="help-text"><strong>Meteo (<code>com.lametric.weather</code>):</strong></p>
-          <button type="button" class="btn btn-secondary btn-sm app-action-btn" data-pkg="com.lametric.weather" data-action="weather.forecast" data-confirm="">
-            ☀ Mostra Previsioni Meteo (<code>weather.forecast</code>)
+          <button type="button" class="btn btn-secondary btn-sm app-action-btn" style="width:100%" data-pkg="com.lametric.weather" data-action="weather.forecast" data-confirm="">
+            ☀️ Mostra Previsioni Meteo sullo Schermo
           </button>
         </article>
       </div>
 
       <div class="grid-2">
-        <!-- Orologio e Sveglia -->
+        <!-- Costruttore Notifiche con Suono -->
         <article class="card">
           <div class="card-header">
-            <h3>Orologio e Sveglia (<code>com.lametric.clock</code>)</h3>
-            <span class="cap-badge cap-supported">Supportata</span>
+            <h3>🔔 Invia Notifica con Suono / Grafico</h3>
           </div>
-          <form id="clock-alarm-form" class="form-stack">
+          <form id="full-notif-form" class="form-stack">
+            <div class="form-group">
+              <label for="notif-text">Testo della notifica</label>
+              <input type="text" id="notif-text" maxlength="180" value=" Pausa caffè!" required />
+            </div>
             <div class="form-row">
               <div class="form-group">
-                <label for="alarm-time">Orario Sveglia (HH:MM:SS)</label>
-                <input type="text" id="alarm-time" value="07:30:00" pattern="[0-9]{2}:[0-9]{2}(:[0-9]{2})?" required />
+                <label for="notif-icon-select">Icona</label>
+                <select id="notif-icon-select"></select>
               </div>
               <div class="form-group">
-                <label for="clockface-type">Icona Quadrante (<code>clock.clockface</code>)</label>
-                <select id="clockface-type">
-                  <option value="weather">Meteo corrente (weather)</option>
-                  <option value="page_a_day">Calendario giorno (page_a_day)</option>
-                  <option value="none">Nessuna icona (none)</option>
+                <label for="notif-icon-custom">ID Icona custom (opz.)</label>
+                <input type="text" id="notif-icon-custom" placeholder="es. i2867" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notif-sound-cat">Suono</label>
+                <select id="notif-sound-cat">
+                  <option value="none" selected>Silenziosa</option>
+                  <option value="notifications">Suono Notifica</option>
+                  <option value="alarms">Sveglia / Allarme</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label for="notif-sound-id">Melodia</label>
+                <select id="notif-sound-id" disabled><option value="">—</option></select>
+              </div>
+              <div class="form-group">
+                <label for="notif-cycles">Passaggi (0 = fissa)</label>
+                <input type="number" id="notif-cycles" min="0" max="50" value="2" />
+              </div>
             </div>
-            <div class="form-row">
-              <label class="checkbox-inline"><input type="checkbox" id="alarm-enabled" checked /> Sveglia attiva</label>
-              <label class="checkbox-inline"><input type="checkbox" id="alarm-radio" /> Sveglia con Radio</label>
+
+            <!-- Campi avanzati nascosti o opzionali per mantenere il form pulito -->
+            <input type="hidden" id="notif-priority" value="info" />
+            <input type="hidden" id="notif-icontype" value="none" />
+            <input type="hidden" id="notif-lifetime" value="120000" />
+            <input type="hidden" id="notif-sound-repeat" value="1" />
+            <input type="hidden" id="notif-frame-mode" value="text" />
+            <div id="notif-goal-fields" class="hidden">
+              <input type="number" id="notif-goal-start" value="0" />
+              <input type="number" id="notif-goal-current" value="75" />
+              <input type="number" id="notif-goal-end" value="100" />
+              <input type="text" id="notif-goal-unit" value="%" />
             </div>
+            <div id="notif-chart-fields" class="hidden">
+              <input type="text" id="notif-chart-values" value="10, 20, 30" />
+            </div>
+
             <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Applica Sveglia (<code>clock.alarm</code>)</button>
-              <button type="button" id="btn-apply-clockface" class="btn btn-secondary">Applica Quadrante</button>
+              <button type="submit" class="btn btn-primary">Invia Notifica</button>
+              <button type="button" id="btn-preview-notif-led" class="btn btn-secondary">Simula sul Display sopra</button>
+              <button type="button" id="btn-quick-test" class="btn btn-outline btn-sm">Notifica di Prova</button>
             </div>
           </form>
         </article>
 
-        <!-- Limite Installazione / Rimozione App -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Installazione e Rimozione App dal Market</h3>
-            <span class="cap-badge cap-unsupported">Non disponibile via API locale</span>
-          </div>
-          <p>
-            L’API locale v2 (<code>/api/v2/device/apps</code>) consente di <strong>elencare</strong> le app già presenti sul LaMetric,
-            <strong>attivarne</strong> i widget sullo schermo e inviare <strong>azioni</strong> ai widget supportati.
-          </p>
-          <p>
-            Non esistono invece endpoint locali per installare nuove app dal LaMetric Market, disinstallarle o modificare le impostazioni proprietarie non esposte in <code>actions</code>:
-            tali operazioni richiedono l’app mobile LaMetric Time su iOS/Android.
-          </p>
-        </article>
+        <!-- Sveglia + Coda Notifiche Attive -->
+        <div class="stack-column">
+          <article class="card">
+            <div class="card-header">
+              <h3>⏰ Sveglia &amp; Quadrante Orologio</h3>
+            </div>
+            <form id="clock-alarm-form" class="form-stack">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="alarm-time">Orario Sveglia</label>
+                  <input type="text" id="alarm-time" value="07:30:00" required />
+                </div>
+                <div class="form-group">
+                  <label for="clockface-type">Stile Quadrante</label>
+                  <select id="clockface-type">
+                    <option value="weather">Con Meteo</option>
+                    <option value="page_a_day">Con Calendario</option>
+                    <option value="none">Solo Ora</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="checkbox-inline"><input type="checkbox" id="alarm-enabled" checked /> Sveglia attiva</label>
+                <label class="checkbox-inline"><input type="checkbox" id="alarm-radio" /> Sveglia con Radio</label>
+              </div>
+              <div class="card-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Imposta Sveglia</button>
+                <button type="button" id="btn-apply-clockface" class="btn btn-secondary btn-sm">Cambia Quadrante</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3>Coda Notifiche Attive sul Dispositivo</h3>
+              <button type="button" id="btn-refresh-notifs" class="btn btn-sm btn-secondary">↻</button>
+            </div>
+            <div id="notifications-queue-list" class="queue-list" aria-live="polite"></div>
+            <pre id="notif-json-preview" class="hidden"></pre>
+          </article>
+        </div>
       </div>
 
-      <!-- Elenco Completo delle App Rilevate -->
-      <article class="card">
-        <div class="card-header">
-          <h3>Elenco Completo App e Widget Rilevati (<code>GET /api/v2/device/apps</code>)</h3>
-          <span class="cap-badge cap-supported">Supportata</span>
+      <details class="collapsible-panel">
+        <summary>Mostra elenco tecnico di tutte le App e Widget installati sul LaMetric</summary>
+        <div class="collapsible-body">
+          <button type="button" id="btn-apps-refresh" class="btn btn-secondary btn-sm" style="margin-bottom:12px;">Rileggi App dal Dispositivo</button>
+          <div id="installed-apps-grid" class="apps-grid"></div>
         </div>
-        <div id="installed-apps-grid" class="apps-grid" aria-live="polite"></div>
-      </article>
+      </details>
     </section>
 
     <!-- ================================================================== -->
-    <!-- SEZIONE 5: DATI PERSONALIZZATI (MY DATA DIY)                       -->
+    <!-- SCHEDA 3: MY DATA DIY (JSON PER LAMETRIC)                          -->
     <!-- ================================================================== -->
     <section id="sec-dati-personalizzati" class="tab-section" aria-labelledby="title-dati-personalizzati">
       <div class="section-header">
         <div>
-          <h2 id="title-dati-personalizzati">Dati Personalizzati — My Data DIY &amp; Indicator App</h2>
-          <p>Ospita sul tuo PC un feed JSON nel formato ufficiale <code>{ "frames": [ ... ] }</code> raggiungibile dal LaMetric sulla rete locale.</p>
+          <h2 id="title-dati-personalizzati">Configurazione My Data DIY (Feed JSON)</h2>
+          <p>Personalizza le schermate lette automaticamente dal tuo LaMetric TIME.</p>
         </div>
+        <button type="button" id="btn-reset-agy-preset" class="btn btn-primary">
+          ⚡ Carica Preset 3 Frame Token Antigravity (Anello Verde + % + Oggi + Totale)
+        </button>
       </div>
 
-      <!-- Barra URL LAN e Statistiche di Polling del LaMetric -->
       <article class="card highlight-card">
         <div class="card-header">
-          <h3>Endpoint Locale per My Data DIY (Modalità HTTP Poll)</h3>
-          <span class="cap-badge cap-setup">Richiede configurazione URL nell’app My Data DIY</span>
+          <h3>1. URL da incollare nell’app My Data DIY (HTTP Poll)</h3>
+          <span class="cap-badge cap-supported">Attivo sulla tua Wi-Fi</span>
         </div>
-        <p>
-          Incolla questo URL nelle impostazioni dell’app <strong>My Data DIY</strong> (modalità <em>HTTP Poll</em>) sul tuo LaMetric.
-          Ogni volta che il LaMetric interroga questo indirizzo, riceve i frame qui sotto aggiornati in tempo reale:
-        </p>
         <div id="mydata-urls-box" class="url-copy-list"></div>
         <div class="poll-stats-bar">
-          <span>Letture effettuate dal LaMetric: <strong id="mydata-poll-count">0</strong></span>
+          <span>Letture dal LaMetric: <strong id="mydata-poll-count">0</strong></span>
           <span>Ultima lettura: <strong id="mydata-last-poll">Mai</strong></span>
-          <span>Ultimo IP richiedente: <strong id="mydata-last-ip">—</strong></span>
+          <span>IP: <strong id="mydata-last-ip">—</strong></span>
         </div>
       </article>
 
       <div class="grid-2">
-        <!-- Editor Visuale dei Frame My Data DIY -->
+        <!-- Editor Visuale dei Frame -->
         <article class="card">
           <div class="card-header">
-            <h3>Configurazione Contenuto e Frame (1–20 Frame)</h3>
-            <span class="cap-badge cap-supported">Formato JSON Ufficiale</span>
+            <h3>2. Schermate in Rotazione (Frames)</h3>
+            <button type="button" id="btn-add-mydata-frame" class="btn btn-sm btn-secondary">+ Aggiungi Schermata</button>
           </div>
 
-          <div class="form-stack">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="mydata-poll-interval">Intervallo di polling consigliato nell’app (secondi)</label>
-                <input type="number" id="mydata-poll-interval" min="5" max="86400" value="60" />
-                <small>Imposta lo stesso intervallo nell’app My Data DIY per controllare la frequenza di aggiornamento.</small>
-              </div>
-              <div class="form-group">
-                <label for="mydata-custom-val">Variabile rapida <code>{{custom_val}}</code></label>
-                <input type="text" id="mydata-custom-val" value="OK" maxlength="80" />
-                <small>Usabile nel testo dei frame come <code>{{custom_val}}</code>.</small>
-              </div>
-            </div>
+          <div class="info-callout" style="margin-top:0; margin-bottom:12px;">
+            <strong>Tag automatici per Antigravity:</strong><br />
+            • Icona barretta circolare verde 8×8: <code>{{antigravity_ring_icon}}</code><br />
+            • % Rimasta: <code>{{antigravity_remaining}}</code> (o <code>{{antigravity_remaining_num}}</code> nella barra progresso)<br />
+            • Token Oggi: <code>{{antigravity_today}}</code> • Token Totali: <code>{{antigravity_total}}</code>
+          </div>
 
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="mydata-dynamic-vars" checked />
-                <span>Abilita segnaposto dinamici nel testo: <code>{{ora}}</code>, <code>{{data}}</code>, <code>{{hostname}}</code>, <code>{{uptime_min}}</code>, <code>{{ha_state}}</code>, <code>{{custom_val}}</code>, <code>{{antigravity_tokens}}</code>, <code>{{antigravity_today}}</code>, <code>{{antigravity_session}}</code></span>
-              </label>
-            </div>
+          <input type="hidden" id="mydata-poll-interval" value="30" />
+          <input type="hidden" id="mydata-custom-val" value="OK" />
+          <input type="checkbox" id="mydata-dynamic-vars" checked class="hidden" />
 
-            <div class="frames-header">
-              <h4>Elenco Frame visualizzati in sequenza</h4>
-              <button type="button" id="btn-add-mydata-frame" class="btn btn-sm btn-secondary">+ Aggiungi Frame</button>
-            </div>
+          <div id="mydata-frames-editor" class="frames-editor-list"></div>
 
-            <div id="mydata-frames-editor" class="frames-editor-list"></div>
-
-            <div class="card-actions">
-              <button type="button" id="btn-save-mydata" class="btn btn-primary">Salva e Pubblica Feed JSON</button>
-              <button type="button" id="btn-preview-mydata-led" class="btn btn-secondary">Simula Frame #1 sul Display LED</button>
-            </div>
+          <div class="card-actions">
+            <button type="button" id="btn-save-mydata" class="btn btn-primary">Salva e Aggiorna JSON</button>
+            <button type="button" id="btn-preview-mydata-led" class="btn btn-secondary">Simula sul Display sopra</button>
           </div>
         </article>
 
-        <!-- Anteprima JSON Live + Alternativa Local Push v1 -->
-        <div class="stack-column">
-          <article class="card">
-            <div class="card-header">
-              <h3>JSON Ufficiale Generato (<code>/api/mydata/feed.json</code>)</h3>
-              <span class="cap-badge cap-supported">Validato</span>
-            </div>
-            <pre id="mydata-json-preview" class="code-block"></pre>
-          </article>
+        <!-- Anteprima JSON Generato -->
+        <article class="card">
+          <div class="card-header">
+            <h3>3. File JSON Generato (<code>/api/mydata/feed.json</code>)</h3>
+            <span class="cap-badge cap-supported">Formato Ufficiale LaMetric</span>
+          </div>
+          <p class="help-text">
+            Il primo frame usa l’icona PNG 8×8 generata dinamicamente con la <strong>barretta circolare verde</strong> e <code>goalData</code> per la percentuale rimanente; seguono i token di <strong>Oggi</strong> e il <strong>Totale</strong>:
+          </p>
+          <pre id="mydata-json-preview" class="code-block" style="max-height:420px;"></pre>
+        </article>
+      </div>
+    </section>
 
-          <article class="card">
-            <div class="card-header">
-              <h3>Opzionale: Invio Diretto a Indicator App (Local Push v1)</h3>
-              <span class="cap-badge cap-setup">Richiede Indicator App privata</span>
-            </div>
-            <p class="help-text">
-              Se hai creato una tua <em>Indicator App</em> in modalità <strong>Local Push</strong> su <code>developer.lametric.com</code>,
-              puoi spingere immediatamente i frame qui sopra a <code>POST https://&lt;IP&gt;:4343/api/v1/dev/widget/update/:package/:widget_id</code>:
-            </p>
-            <form id="indicator-push-form" class="form-stack">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="ind-package">Package Name</label>
-                  <input type="text" id="ind-package" placeholder="es. com.lametric.22e45a640..." />
-                </div>
-                <div class="form-group">
-                  <label for="ind-widget">Widget ID</label>
-                  <input type="text" id="ind-widget" placeholder="1" value="1" />
-                </div>
+    <!-- ================================================================== -->
+    <!-- SCHEDA 4: IMPOSTAZIONI, CONNESSIONE & AVANZATE                     -->
+    <!-- ================================================================== -->
+    <section id="sec-impostazioni" class="tab-section" aria-labelledby="title-impostazioni">
+      <div class="section-header">
+        <div>
+          <h2 id="title-impostazioni">Connessione Dispositivo &amp; Impostazioni</h2>
+          <p>Configura l’indirizzo IP e l’API Key del tuo LaMetric TIME e consulta i pannelli avanzati.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Connessione LAN e API Key -->
+        <article class="card">
+          <div class="card-header">
+            <h3>Connessione LaMetric TIME</h3>
+            <span id="conn-card-badge" class="cap-badge cap-setup">Richiede configurazione</span>
+          </div>
+          <form id="device-conn-form" class="form-stack">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cfg-ip">Indirizzo IP del LaMetric</label>
+                <input type="text" id="cfg-ip" placeholder="es. 10.0.30.58" autocomplete="off" />
               </div>
               <div class="form-group">
-                <label for="ind-token">X-Access-Token <span id="ind-token-badge" class="status-tag">Non salvato</span></label>
-                <input type="password" id="ind-token" placeholder="Token dell'Indicator App (cifrato localmente)" autocomplete="new-password" />
+                <label for="cfg-protocol">Porta API</label>
+                <select id="cfg-protocol">
+                  <option value="http:8080">HTTP — Porta 8080 (Consigliato)</option>
+                  <option value="https:4343">HTTPS — Porta 4343</option>
+                </select>
               </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-apikey">
+                Device API Key <span id="apikey-badge" class="status-tag">Non salvata</span>
+              </label>
+              <input type="password" id="cfg-apikey" placeholder="Incolla API Key da developer.lametric.com" autocomplete="new-password" />
+            </div>
+
+            <input type="hidden" id="cfg-timeout" value="5000" />
+            <div class="form-group checkbox-group">
+              <label>
+                <input type="checkbox" id="cfg-persist-secrets" checked />
+                <span>Salva API Key cifrata localmente (AES-256-GCM)</span>
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label>
+                <input type="checkbox" id="cfg-demo-mode" />
+                <span>Attiva Modalità Demo (Simulazione senza dispositivo reale)</span>
+              </label>
+            </div>
+
+            <div class="card-actions">
+              <button type="submit" class="btn btn-primary">Salva Configurazione</button>
+              <button type="button" id="btn-verify-conn" class="btn btn-secondary">Verifica Connessione</button>
+              <button type="button" id="btn-clear-apikey" class="btn btn-danger-outline btn-sm">Rimuovi Key</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Stato Dispositivo & Bluetooth -->
+        <article class="card">
+          <div class="card-header">
+            <h3>Dettagli Dispositivo &amp; Bluetooth</h3>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Nome:</span><strong id="dev-name">—</strong></div>
+            <div class="stat-row"><span>Modello / OS:</span><strong><span id="dev-model">—</span> • <span id="dev-os">—</span></strong></div>
+            <div class="stat-row"><span>Seriale:</span><strong id="dev-serial">—</strong></div>
+            <div class="stat-row"><span>Rete Wi-Fi:</span><strong id="dev-wifi-ssid">—</strong></div>
+            <div class="stat-row"><span>IP / Segnale:</span><strong><span id="dev-wifi-ip">—</span> (<span id="dev-wifi-rssi">—</span>)</strong></div>
+            <span id="dev-wifi-mac" class="hidden"></span>
+          </div>
+
+          <hr class="divider" />
+
+          <form id="bluetooth-form" class="form-row" style="align-items:center;">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="bt-active" />
+              <span>Bluetooth Attivo</span>
+            </label>
+            <input type="text" id="bt-name" maxlength="32" placeholder="Nome Bluetooth" />
+            <small id="bt-mac-info" class="hidden"></small>
+            <button type="submit" class="btn btn-secondary btn-sm">Salva BT</button>
+          </form>
+        </article>
+      </div>
+
+      <!-- Pannelli Avanzati Richiudibili per non appesantire l'interfaccia -->
+      <details class="collapsible-panel">
+        <summary>🔗 Integrazioni Opzionali (Home Assistant, Zapier, Local Push Indicator App)</summary>
+        <div class="collapsible-body grid-3">
+          <!-- Home Assistant -->
+          <article class="card">
+            <div class="card-header">
+              <h3>Home Assistant</h3>
+              <span id="ha-status-badge" class="cap-badge cap-setup">Disabilitato</span>
+            </div>
+            <form id="ha-form" class="form-stack">
+              <label class="checkbox-inline"><input type="checkbox" id="ha-enabled" /> Abilita modulo Home Assistant</label>
+              <input type="text" id="ha-base-url" placeholder="http://192.168.1.100:8123" />
+              <input type="text" id="ha-entity-id" placeholder="sensor.temperatura_salotto" />
+              <label for="ha-access-token">Token HA <span id="ha-token-badge" class="status-tag">Non configurato</span></label>
+              <input type="password" id="ha-access-token" placeholder="Long-Lived Access Token" />
               <div class="card-actions">
-                <button type="submit" class="btn btn-secondary btn-sm">Salva Dati Indicator App</button>
-                <button type="button" id="btn-push-indicator-now" class="btn btn-primary btn-sm">Invia Ora via Local Push</button>
+                <button type="submit" class="btn btn-primary btn-sm">Salva HA</button>
+                <button type="button" id="btn-sync-ha" class="btn btn-secondary btn-sm">Leggi Sensore</button>
+                <button type="button" id="btn-sync-ha-notify" class="btn btn-outline btn-sm">Notifica</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Zapier -->
+          <article class="card">
+            <div class="card-header">
+              <h3>Zapier Webhook</h3>
+              <span id="zapier-status-badge" class="cap-badge cap-setup">Disabilitato</span>
+            </div>
+            <form id="zapier-form" class="form-stack">
+              <label class="checkbox-inline"><input type="checkbox" id="zapier-enabled" /> Abilita modulo Zapier</label>
+              <label for="zapier-webhook-url">Catch Hook <span id="zapier-url-badge" class="status-tag">Non configurato</span></label>
+              <input type="password" id="zapier-webhook-url" placeholder="https://hooks.zapier.com/..." />
+              <label for="zapier-incoming-token">Token Ingresso <span id="zapier-token-badge" class="status-tag">Non configurato</span></label>
+              <input type="password" id="zapier-incoming-token" placeholder="Token X-Zapier-Token" />
+              <div class="card-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Salva Zapier</button>
+                <button type="button" id="btn-test-zapier" class="btn btn-secondary btn-sm">Test</button>
+                <button type="button" id="btn-clear-zapier" class="btn btn-danger-outline btn-sm">Reset</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Indicator App Local Push -->
+          <article class="card">
+            <div class="card-header">
+              <h3>Local Push Indicator App</h3>
+            </div>
+            <form id="indicator-push-form" class="form-stack">
+              <input type="text" id="ind-package" placeholder="com.lametric.xxxx" />
+              <input type="text" id="ind-widget" placeholder="Widget ID (1)" value="1" />
+              <label for="ind-token">Token <span id="ind-token-badge" class="status-tag">Non salvato</span></label>
+              <input type="password" id="ind-token" placeholder="X-Access-Token" />
+              <div class="card-actions">
+                <button type="submit" class="btn btn-secondary btn-sm">Salva</button>
+                <button type="button" id="btn-push-indicator-now" class="btn btn-primary btn-sm">Invia Push</button>
               </div>
             </form>
           </article>
         </div>
-      </div>
-    </section>
+      </details>
 
-    <!-- ================================================================== -->
-    <!-- SEZIONE 6: INTEGRAZIONI (MODULI SEPARATI)                          -->
-    <!-- ================================================================== -->
-    <section id="sec-integrazioni" class="tab-section" aria-labelledby="title-integrazioni">
-      <div class="section-header">
-        <div>
-          <h2 id="title-integrazioni">Integrazioni Opzionali con Servizi Terzi</h2>
-          <p>
-            Progettate come moduli isolati (<code>src/integrations/zapier.js</code> e <code>src/integrations/homeAssistant.js</code>).
-            <strong>Nessun dato, comando o notifica viene inviato all’esterno finché non configuri e abiliti esplicitamente il modulo.</strong>
-          </p>
+      <details class="collapsible-panel">
+        <summary>📋 Registro Operazioni ed Errori (Log Locale)</summary>
+        <div class="collapsible-body">
+          <div class="header-btn-group" style="margin-bottom:12px;">
+            <select id="log-filter-level">
+              <option value="ALL">Tutti i livelli</option>
+              <option value="INFO">INFO</option>
+              <option value="WARN">WARN</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+            <select id="log-filter-category">
+              <option value="ALL">Tutte le categorie</option>
+              <option value="DISPOSITIVO">DISPOSITIVO</option>
+              <option value="NOTIFICHE">NOTIFICHE</option>
+              <option value="APP">APP</option>
+              <option value="MY_DATA_DIY">MY_DATA_DIY</option>
+              <option value="INTEGRAZIONI">INTEGRAZIONI</option>
+            </select>
+            <button type="button" id="btn-refresh-logs" class="btn btn-secondary btn-sm">Aggiorna</button>
+            <button type="button" id="btn-export-logs" class="btn btn-outline btn-sm">Esporta JSON</button>
+            <button type="button" id="btn-clear-logs" class="btn btn-danger-outline btn-sm">Svuota</button>
+          </div>
+          <div id="logs-table-container" class="logs-container"></div>
         </div>
-      </div>
+      </details>
 
-      <div class="grid-2">
-        <!-- Modulo 1: Zapier -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Modulo Zapier (Webhook &amp; App Ufficiale)</h3>
-            <span id="zapier-status-badge" class="cap-badge cap-setup">Disabilitato — Richiede configurazione</span>
-          </div>
-
-          <div class="disclosure-box">
-            <h4>Trasparenza Dati — Cosa viene inviato a Zapier:</h4>
-            <ul>
-              <li><strong>Stato predefinito:</strong> Disabilitato (0 richieste verso Internet).</li>
-              <li><strong>Destinazione in uscita:</strong> Solo l’URL <code>https://hooks.zapier.com/hooks/catch/...</code> da te inserito.</li>
-              <li><strong>Campi inviati:</strong> <code>{ event, timestamp, source, demoMode, data: { message, icon } }</code>.</li>
-              <li><strong>Dati MAI inviati:</strong> La tua <code>LAMETRIC_API_KEY</code>, il seriale del dispositivo o altri token locali non vengono mai trasmessi.</li>
-              <li><strong>Webhook in ingresso (da Zapier a questo PC):</strong> <code>POST /api/integrations/zapier/incoming</code> protetto dall’header <code>X-Zapier-Token</code>.</li>
-            </ul>
-          </div>
-
-          <form id="zapier-form" class="form-stack">
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="zapier-enabled" />
-                <span><strong>Abilita esplicitamente il modulo Zapier</strong></span>
-              </label>
-            </div>
-            <div class="form-group">
-              <label for="zapier-webhook-url">
-                URL Catch Hook Zapier in uscita <span id="zapier-url-badge" class="status-tag">Non configurato</span>
-              </label>
-              <input type="password" id="zapier-webhook-url" placeholder="https://hooks.zapier.com/hooks/catch/..." autocomplete="new-password" />
-            </div>
-            <div class="form-group">
-              <label for="zapier-incoming-token">
-                Token segreto per Webhook in ingresso (<code>X-Zapier-Token</code>) <span id="zapier-token-badge" class="status-tag">Non configurato</span>
-              </label>
-              <input type="password" id="zapier-incoming-token" placeholder="Imposta un token segreto per autenticare Zapier in ingresso" autocomplete="new-password" />
-            </div>
-            <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Salva Configurazione Zapier</button>
-              <button type="button" id="btn-test-zapier" class="btn btn-secondary">Invia Evento di Test a Zapier</button>
-              <button type="button" id="btn-clear-zapier" class="btn btn-danger-outline btn-sm">Cancella Segreti Zapier</button>
-            </div>
-          </form>
-        </article>
-
-        <!-- Modulo 2: Home Assistant -->
-        <article class="card">
-          <div class="card-header">
-            <h3>Modulo Home Assistant (API Locale &amp; Integrazione Nativa)</h3>
-            <span id="ha-status-badge" class="cap-badge cap-setup">Disabilitato — Richiede configurazione</span>
-          </div>
-
-          <div class="disclosure-box">
-            <h4>Trasparenza Dati — Cosa viene inviato a Home Assistant:</h4>
-            <ul>
-              <li><strong>Metodo Ufficiale 1 (Consigliato):</strong> Usa l’integrazione ufficiale <strong>LaMetric</strong> integrata in Home Assistant (Impostazioni → Dispositivi e servizi → Aggiungi integrazione → LaMetric) inserendo l’IP del tuo LaMetric e la Device API Key.</li>
-              <li><strong>Metodo Ufficiale 2 (Sincronizzazione Sensore):</strong> Questo modulo può leggere un’entità (<code>GET /api/states/&lt;entity_id&gt;</code>) dal tuo server Home Assistant locale per inserirne il valore in <code>{{ha_state}}</code> dentro <em>My Data DIY</em> o inviarlo come notifica al LaMetric.</li>
-              <li><strong>Dati inviati:</strong> Solo la richiesta <code>GET /api/states/&lt;entity_id&gt;</code> con header <code>Authorization: Bearer &lt;HA_TOKEN&gt;</code> verso l’URL locale di Home Assistant configurato qui sotto.</li>
-            </ul>
-          </div>
-
-          <form id="ha-form" class="form-stack">
-            <div class="form-group checkbox-group">
-              <label>
-                <input type="checkbox" id="ha-enabled" />
-                <span><strong>Abilita esplicitamente il modulo Home Assistant</strong></span>
-              </label>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="ha-base-url">URL Home Assistant Locale</label>
-                <input type="text" id="ha-base-url" placeholder="http://192.168.1.100:8123" />
-              </div>
-              <div class="form-group">
-                <label for="ha-entity-id">ID Entità da leggere</label>
-                <input type="text" id="ha-entity-id" placeholder="es. sensor.temperatura_salotto" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="ha-access-token">
-                Long-Lived Access Token di Home Assistant <span id="ha-token-badge" class="status-tag">Non configurato</span>
-              </label>
-              <input type="password" id="ha-access-token" placeholder="Incolla il token generato dal tuo profilo Home Assistant" autocomplete="new-password" />
-            </div>
-            <div class="card-actions">
-              <button type="submit" class="btn btn-primary">Salva Configurazione HA</button>
-              <button type="button" id="btn-sync-ha" class="btn btn-secondary">Leggi Sensore in My Data DIY</button>
-              <button type="button" id="btn-sync-ha-notify" class="btn btn-outline">Leggi e Notifica sul LaMetric</button>
-            </div>
-          </form>
-        </article>
-
-        <!-- Modulo 3: Google Antigravity Token Monitor -->
-        <article class="card highlight-card">
-          <div class="card-header">
-            <h3>Google Antigravity — Monitoraggio Token Utilizzati</h3>
-            <span class="cap-badge cap-supported">Supportata (Lettura Locale)</span>
-          </div>
-
-          <div class="disclosure-box">
-            <h4>Trasparenza Dati:</h4>
-            <p>I token vengono calcolati in locale leggendo direttamente i file di log dei transcript di Antigravity sul tuo PC (<code>%USERPROFILE%\.gemini\antigravity\brain</code>). Nessun dato o token viene inviato all’esterno.</p>
-          </div>
-
-          <div class="stat-list" style="margin-top: 10px;">
-            <div class="stat-row"><span>Token Sessione Corrente:</span><strong id="agy-token-session">—</strong></div>
-            <div class="stat-row"><span>Token Utilizzati Oggi:</span><strong id="agy-token-today">—</strong></div>
-            <div class="stat-row"><span>Token Totali Storici:</span><strong id="agy-token-total">—</strong></div>
-            <div class="stat-row"><span>Formato Display LaMetric:</span><code id="agy-token-display">AGY: — tok</code></div>
-          </div>
-
-          <div class="card-actions">
-            <button type="button" id="btn-agy-notify" class="btn btn-primary">Invia Notifica Token al LaMetric</button>
-            <button type="button" id="btn-agy-add-mydata" class="btn btn-secondary">Aggiungi a My Data DIY (Rotazione continua)</button>
-            <button type="button" id="btn-agy-refresh" class="btn btn-outline btn-sm">Aggiorna Dati</button>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SEZIONE 7: LOG                                                     -->
-    <!-- ================================================================== -->
-    <section id="sec-log" class="tab-section" aria-labelledby="title-log">
-      <div class="section-header">
-        <div>
-          <h2 id="title-log">Registro Locale delle Operazioni e degli Errori</h2>
-          <p>
-            Tutte le operazioni eseguite dalla dashboard vengono registrate localmente.
-            <strong>Password, Device API Key, header Basic/Bearer e token vengono automaticamente oscurati (<code>[REDATTO]</code>) prima della scrittura.</strong>
-          </p>
-        </div>
-        <div class="header-btn-group">
-          <select id="log-filter-level" aria-label="Filtra per livello">
-            <option value="ALL">Tutti i livelli</option>
-            <option value="INFO">Solo INFO</option>
-            <option value="WARN">Solo WARN</option>
-            <option value="ERROR">Solo ERROR</option>
-          </select>
-          <select id="log-filter-category" aria-label="Filtra per categoria">
-            <option value="ALL">Tutte le categorie</option>
-            <option value="DISPOSITIVO">DISPOSITIVO</option>
-            <option value="NOTIFICHE">NOTIFICHE</option>
-            <option value="APP">APP</option>
-            <option value="MY_DATA_DIY">MY_DATA_DIY</option>
-            <option value="INTEGRAZIONI">INTEGRAZIONI</option>
-            <option value="SICUREZZA">SICUREZZA</option>
-            <option value="SISTEMA">SISTEMA</option>
-          </select>
-          <button type="button" id="btn-refresh-logs" class="btn btn-secondary btn-sm">Aggiorna</button>
-          <button type="button" id="btn-export-logs" class="btn btn-outline btn-sm">Esporta JSON</button>
-          <button type="button" id="btn-clear-logs" class="btn btn-danger-outline btn-sm">Svuota Registro</button>
-        </div>
-      </div>
-
-      <article class="card">
-        <div id="logs-table-container" class="logs-container" aria-live="polite"></div>
-      </article>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SEZIONE 8: GUIDA E LIMITI PRE-2022                                 -->
-    <!-- ================================================================== -->
-    <section id="sec-guida" class="tab-section" aria-labelledby="title-guida">
-      <div class="section-header">
-        <div>
-          <h2 id="title-guida">Guida Rapida e Funzioni Supportate (Modelli Pre-2022)</h2>
-          <p>Istruzioni passo-passo per trovare l’indirizzo IP, ottenere l’API Key e verificare cosa consente il firmware del tuo modello.</p>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <article class="card">
-          <h3>1. Come trovare l’indirizzo IP del LaMetric</h3>
-          <ol class="guide-steps">
-            <li>
-              <strong>Dall’app mobile LaMetric Time (iOS/Android):</strong> apri l’app, seleziona il tuo LaMetric TIME, tocca <em>Impostazioni (icona ingranaggio)</em> → <em>Wi-Fi</em> → leggi la voce <strong>Indirizzo IP</strong> (es. <code>192.168.1.50</code>).
-            </li>
-            <li>
-              <strong>Dai tasti fisici del dispositivo (Modalità Info):</strong> tieni premuti contemporaneamente il tasto di navigazione sinistro o destro e il tasto centrale di azione, oppure scorri fino alle informazioni di rete se abilitate.
-            </li>
-            <li>
-              <strong>Dal pannello del tuo Router Wi-Fi:</strong> apri la pagina dei dispositivi connessi della tua rete domestica e cerca l’hostname <code>LM...</code> o il produttore <em>Smart Atoms / LaMetric</em> (consigliato assegnare una prenotazione DHCP statica all’IP del LaMetric).
-            </li>
-          </ol>
-        </article>
-
-        <article class="card">
-          <h3>2. Come ottenere la Device API Key</h3>
-          <ol class="guide-steps">
-            <li>
-              Accedi dal browser del PC a <strong><code>https://developer.lametric.com</code></strong> usando lo stesso account (email/password) con cui hai configurato l’app mobile LaMetric.
-            </li>
-            <li>
-              Nel menu in alto a destra fai clic sul tuo profilo e seleziona <strong>My Devices</strong> (I miei dispositivi).
-            </li>
-            <li>
-              Individua il tuo LaMetric TIME in elenco e copia la stringa alfanumerica di 64 caratteri mostrata sotto <strong>API Key</strong>.
-            </li>
-            <li>
-              Incollala nella sezione <em>Dispositivo</em> di questa dashboard (oppure nel file <code>.env</code> alla voce <code>LAMETRIC_API_KEY</code>) e disattiva la Modalità Demo.
-            </li>
-          </ol>
-        </article>
-
-        <article class="card">
-          <h3>3. Come configurare My Data DIY</h3>
-          <ol class="guide-steps">
-            <li>
-              Dall’app mobile LaMetric Time su smartphone, installa sul dispositivo l’app gratuita ufficiale <strong>My Data DIY</strong> dal LaMetric Market.
-            </li>
-            <li>
-              Nelle impostazioni di <em>My Data DIY</em>, scegli la modalità <strong>HTTP Poll</strong>.
-            </li>
-            <li>
-              Nel campo <strong>URL to get data from</strong>, inserisci l’URL LAN mostrato nella sezione <em>Dati personalizzati</em> di questa dashboard (es. <code>http://192.168.1.20:3000/api/mydata/feed.json</code>).
-            </li>
-            <li>
-              Salva: da quel momento puoi modificare testi, icone, grafici e barre di progresso direttamente da questo PC senza più toccare il telefono!
-            </li>
-          </ol>
-        </article>
-      </div>
-
-      <!-- Tabella Completa delle Capacità Verificate per Modelli Pre-2022 -->
-      <article class="card">
-        <div class="card-header">
-          <h3>Matrice Ufficiale di Compatibilità — LaMetric TIME precedente al 2022</h3>
-          <span class="cap-badge cap-supported">Verificata sulla documentazione ufficiale</span>
-        </div>
-        <div class="table-responsive">
+      <details class="collapsible-panel">
+        <summary>📖 Tabella Compatibilità e Limiti Hardware LaMetric TIME Pre-2022</summary>
+        <div class="collapsible-body table-responsive">
           <table class="cap-table">
             <thead>
               <tr>
                 <th>Categoria</th>
                 <th>Funzione</th>
-                <th>Endpoint / Metodo Ufficiale</th>
-                <th>Stato su Pre-2022</th>
-                <th>Dettagli e Note Tecniche</th>
+                <th>Endpoint</th>
+                <th>Stato</th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody id="capabilities-table-body"></tbody>
           </table>
         </div>
-      </article>
+      </details>
     </section>
 
   </main>
 
-  <!-- Modale di Conferma Accessibile per Azioni Critiche -->
+  <!-- Modale di Conferma -->
   <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
     <div class="modal-card">
       <h3 id="confirm-modal-title">Conferma Operazione</h3>
-      <p id="confirm-modal-message">Sei sicuro di voler eseguire questa azione sul LaMetric?</p>
+      <p id="confirm-modal-message">Confermi questa operazione sul LaMetric?</p>
       <div class="modal-actions">
         <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Annulla</button>
-        <button type="button" id="btn-modal-confirm" class="btn btn-primary">Conferma ed Esegui</button>
+        <button type="button" id="btn-modal-confirm" class="btn btn-primary">Conferma</button>
       </div>
     </div>
   </div>

@@ -153,11 +153,16 @@ test('4. Test end-to-end del server Dashboard in Modalità Demo e con Mock LaMet
   const baseUrl = `http://127.0.0.1:${appPort}`;
 
   try {
-    // 4.1 Verifica endpoint My Data DIY (/api/mydata/feed.json)
+    // 4.1 Verifica endpoint My Data DIY (/api/mydata/feed.json) con i 3 frame Token Antigravity e anello verde PNG 8x8
     const feedRes = await requestJson(baseUrl, '/api/mydata/feed.json');
     assert.equal(feedRes.status, 200);
     assert.equal(Array.isArray(feedRes.data.frames), true);
-    assert.equal(feedRes.data.frames.length >= 1, true);
+    assert.equal(feedRes.data.frames.length >= 3, true);
+    assert.equal(feedRes.data.frames[0].icon.startsWith('data:image/png;base64,'), true);
+    assert.equal(typeof feedRes.data.frames[0].goalData?.current, 'number');
+    assert.equal(feedRes.data.frames[0].goalData?.unit, '%');
+    assert.equal(feedRes.data.frames[1].text.startsWith('OGGI '), true);
+    assert.equal(feedRes.data.frames[2].text.startsWith('TOT '), true);
 
     // 4.2 Verifica che le integrazioni disabilitate non inviino nulla
     await requestJson(baseUrl, '/api/config/integrations', {

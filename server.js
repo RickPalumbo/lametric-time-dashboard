@@ -365,40 +365,67 @@ function createAppServer() {
         return;
       }
 
+      if (method === 'POST' && pathname === '/api/integrations/antigravity/settings') {
+        const body = await readJsonBody(req);
+        const metrics = antigravityService.updateSettings(body);
+        const deviceIp = storage.getInternalCredentials().ip;
+        sendJson(res, 200, {
+          ok: true,
+          metrics,
+          mydata: myDataDiyService.getConfigAndStats(activePort, deviceIp)
+        });
+        return;
+      }
+
       if (method === 'POST' && pathname === '/api/integrations/antigravity/notify') {
         const metrics = antigravityService.getMetrics(true);
-        const text = `AGY: ${metrics.formatted.today || metrics.formatted.session} tok`;
+        const frames = [
+          {
+            icon: metrics.ringIconDataUri,
+            goalData: {
+              start: 0,
+              current: metrics.percentRemaining,
+              end: 100,
+              unit: '%'
+            }
+          },
+          {
+            icon: metrics.ringIconDataUri,
+            text: `OGGI ${metrics.formatted.today}`
+          },
+          {
+            icon: 'i34',
+            text: `TOT ${metrics.formatted.total}`
+          }
+        ];
         const result = await lametricClient.sendNotification({
           priority: 'info',
-          icon_type: 'info',
+          icon_type: 'none',
           lifeTime: 60000,
           model: {
             cycles: 2,
-            frames: [
-              { icon: 'i3389', text }
-            ]
+            frames
           }
         });
-        sendJson(res, 200, { ok: true, result, text });
+        sendJson(res, 200, {
+          ok: true,
+          result,
+          text: `${metrics.percentRemaining}% RIMASTO • OGGI ${metrics.formatted.today} • TOT ${metrics.formatted.total}`
+        });
         return;
       }
 
       if (method === 'POST' && pathname === '/api/integrations/antigravity/add-to-mydata') {
-        const currentConfig = myDataDiyService.getConfigAndStats(activePort);
-        const frames = [...currentConfig.frames];
-        const alreadyHasAgy = frames.some((f) => f.text && f.text.includes('antigravity'));
-        if (!alreadyHasAgy) {
-          frames.push({
-            icon: 'i3389',
-            text: 'AGY: {{antigravity_today}} tok',
-            duration: 4000
-          });
-          myDataDiyService.updateConfig({ frames, enableDynamicPlaceholders: true });
-        }
+        const optimalFrames = antigravityService.buildOptimalLaMetricFrames();
+        myDataDiyService.updateConfig({
+          frames: optimalFrames,
+          enableDynamicPlaceholders: true
+        });
+        const deviceIp = storage.getInternalCredentials().ip;
         sendJson(res, 200, {
           ok: true,
-          added: !alreadyHasAgy,
-          mydata: myDataDiyService.getConfigAndStats(activePort)
+          added: true,
+          mydata: myDataDiyService.getConfigAndStats(activePort, deviceIp)
         });
         return;
       }

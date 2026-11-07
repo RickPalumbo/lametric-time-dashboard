@@ -11,9 +11,9 @@ const MYDATA_FILE = path.join(DATA_DIR, 'mydata.json');
  * Convalida e normalizza un payload My Data DIY secondo la specifica ufficiale:
  * {
  *   "frames": [
- *     { "icon": "i3421", "text": "Ciao!", "duration": 4000 },
- *     { "icon": "i794", "goalData": { "start": 0, "current": 65, "end": 100, "unit": "%" } },
- *     { "chartData": [10, 25, 18, 30, 42, 38] }
+ *     { "icon": "data:image/png;base64,...", "goalData": { "start": 0, "current": 70, "end": 100, "unit": "%" }, "duration": 5000 },
+ *     { "icon": "data:image/png;base64,...", "text": "OGGI 625k", "duration": 4500 },
+ *     { "icon": "i34", "text": "TOT 19.9M", "duration": 4500 }
  *   ]
  * }
  */
@@ -35,9 +35,13 @@ function validateMyDataFrames(framesInput) {
 
     if (frame.goalData && typeof frame.goalData === 'object') {
       const start = Number(frame.goalData.start ?? 0);
-      const current = Number(frame.goalData.current ?? 0);
+      const rawCurrent = frame.goalData.current;
+      const isDynamicPlaceholder =
+        typeof rawCurrent === 'string' && rawCurrent.trim().startsWith('{{') && rawCurrent.trim().endsWith('}}');
+      const current = isDynamicPlaceholder ? rawCurrent.trim() : Number(rawCurrent ?? 0);
       const end = Number(frame.goalData.end ?? 100);
-      if (Number.isNaN(start) || Number.isNaN(current) || Number.isNaN(end)) {
+
+      if (Number.isNaN(start) || (!isDynamicPlaceholder && Number.isNaN(current)) || Number.isNaN(end)) {
         throw new Error(`Il frame #${idx + 1} ha valori goalData non numerici.`);
       }
       out.goalData = {
@@ -75,21 +79,31 @@ class MyDataDiyService {
   constructor() {
     this.state = {
       enableDynamicPlaceholders: true,
-      recommendedPollIntervalSec: 60,
+      recommendedPollIntervalSec: 30,
       externalVariables: {
         ha_state: 'N/D',
         custom_val: 'OK'
       },
       frames: [
         {
-          icon: 'i2867',
-          text: 'PC Dashboard Attiva',
-          duration: 4000
+          icon: '{{antigravity_ring_icon}}',
+          goalData: {
+            start: 0,
+            current: '{{antigravity_remaining_num}}',
+            end: 100,
+            unit: '%'
+          },
+          duration: 5000
         },
         {
-          icon: 'i87',
-          text: 'Ora PC: {{ora}}',
-          duration: 4000
+          icon: '{{antigravity_ring_icon}}',
+          text: 'OGGI {{antigravity_today}}',
+          duration: 4500
+        },
+        {
+          icon: 'i34',
+          text: 'TOT {{antigravity_total}}',
+          duration: 4500
         }
       ],
       stats: {
@@ -143,7 +157,7 @@ class MyDataDiyService {
     this._save();
   }
 
-  _resolvePlaceholders(text) {
+  _resolvePlaceholders(text, agyMetrics = null) {
     if (!this.state.enableDynamicPlaceholders || typeof text !== 'string') {
       return text;
     }
@@ -153,21 +167,24 @@ class MyDataDiyService {
     const data = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
     const uptimeMin = Math.floor(process.uptime() / 60);
 
-    const agy = antigravityService.getMetrics();
+    const agy = agyMetrics || antigravityService.getMetrics();
 
     return text
-      .replace(/\{\{ora\}\}/gi, ora)
-      .replace(/\{\{data\}\}/gi, data)
-      .replace(/\{\{hostname\}\}/gi, os.hostname())
-      .replace(/\{\{uptime_min\}\}/gi, `${uptimeMin}m`)
-      .replace(/\{\{ha_state\}\}/gi, this.state.externalVariables.ha_state || 'N/D')
-      .replace(/\{\{custom_val\}\}/gi, this.state.externalVariables.custom_val || '')
+      .replace(/\{\{antigravity_ring_icon\}\}/gi, agy?.ringIconDataUri || 'a3389')
+      .replace(/\{\{antigravity_remaining\}\}/gi, agy?.formatted?.percentRemaining || '100%')
+      .replace(/\{\{antigravity_used\}\}/gi, agy?.formatted?.percentUsed || '0%')
       .replace(/\{\{antigravity_tokens\}\}/gi, agy?.formatted?.displayShort || 'AGY: 0')
       .replace(/\{\{antigravity_total_tok\}\}/gi, agy?.formatted?.totalWithUnit || '0 TOK')
       .replace(/\{\{antigravity_session\}\}/gi, agy?.formatted?.session || '0')
       .replace(/\{\{antigravity_today\}\}/gi, agy?.formatted?.today || '0')
       .replace(/\{\{antigravity_total\}\}/gi, agy?.formatted?.total || '0')
-      .replace(/\{\{antigravity_total_raw\}\}/gi, (agy?.totalTokens || 0).toLocaleString('it-IT'));
+      .replace(/\{\{antigravity_total_raw\}\}/gi, (agy?.totalTokens || 0).toLocaleString('it-IT'))
+      .replace(/\{\{ora\}\}/gi, ora)
+      .replace(/\{\{data\}\}/gi, data)
+      .replace(/\{\{hostname\}\}/gi, os.hostname())
+      .replace(/\{\{uptime_min\}\}/gi, `${uptimeMin}m`)
+      .replace(/\{\{ha_state\}\}/gi, this.state.externalVariables.ha_state || 'N/D')
+      .replace(/\{\{custom_val\}\}/gi, this.state.externalVariables.custom_val || '');
   }
 
   /**
@@ -182,10 +199,28 @@ class MyDataDiyService {
       this.state.stats.lastPollIp = recordPollFromIp;
     }
 
+    const agy = antigravityService.getMetrics();
+
     const renderedFrames = this.state.frames.map((frame) => {
       const copy = { ...frame };
+      if (typeof copy.icon === 'string') {
+        copy.icon = this._resolvePlaceholders(copy.icon, agy);
+      }
       if (typeof copy.text === 'string') {
-        copy.text = this._resolvePlaceholders(copy.text);
+        copy.text = this._resolvePlaceholders(copy.text, agy);
+      }
+      if (copy.goalData && typeof copy.goalData === 'object') {
+        const gd = { ...copy.goalData };
+        if (typeof gd.current === 'string') {
+          if (/antigravity_remaining_num/i.test(gd.current)) {
+            gd.current = Number(agy?.percentRemaining ?? 100);
+          } else if (/antigravity_used_num/i.test(gd.current)) {
+            gd.current = Number(agy?.percentUsed ?? 0);
+          } else {
+            gd.current = Number(gd.current) || 0;
+          }
+        }
+        copy.goalData = gd;
       }
       return copy;
     });
@@ -281,7 +316,6 @@ class MyDataDiyService {
       }
     }
 
-    // Ordina mettendo per primi i consigliati
     result.sort((a, b) => (b.isRecommended ? 1 : 0) - (a.isRecommended ? 1 : 0));
     return result;
   }
