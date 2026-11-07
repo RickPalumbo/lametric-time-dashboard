@@ -156,12 +156,16 @@ class AntigravityTokenService {
   constructor() {
     this.cachedMetrics = null;
     this.lastReadTime = 0;
+    this.watcherInterval = null;
+    this.lastSeenStepKey = null;
+    this.wasWorkingInCurrentTurn = false;
     this.settings = {
       mode: 'quota', // 'quota' (Quota reale del piano Antigravity: 5h limit / weekly limit) o 'budget' (calcolo token grezzi)
       quotaPercent: 98, // Predefinito sul 5h limit reale (es. 98% left)
       quotaLabel: 'Limite 5h (98%)',
       dailyBudgetTokens: 2000000, // Budget giornaliero token grezzi
-      showGoalBarOnLaMetric: true
+      showGoalBarOnLaMetric: true,
+      notifyOnFinish: true // Invia automaticamente una notifica sul LaMetric quando Antigravity termina un lavoro
     };
     this._loadSettings();
   }
@@ -185,13 +189,16 @@ class AntigravityTokenService {
         if (typeof parsed.showGoalBarOnLaMetric === 'boolean') {
           this.settings.showGoalBarOnLaMetric = parsed.showGoalBarOnLaMetric;
         }
+        if (typeof parsed.notifyOnFinish === 'boolean') {
+          this.settings.notifyOnFinish = parsed.notifyOnFinish;
+        }
       }
     } catch {
       // Usa default
     }
   }
 
-  updateSettings({ mode, quotaPercent, quotaLabel, dailyBudgetTokens, showGoalBarOnLaMetric } = {}) {
+  updateSettings({ mode, quotaPercent, quotaLabel, dailyBudgetTokens, showGoalBarOnLaMetric, notifyOnFinish } = {}) {
     if (mode === 'quota' || mode === 'budget') {
       this.settings.mode = mode;
     }
@@ -212,6 +219,9 @@ class AntigravityTokenService {
     }
     if (typeof showGoalBarOnLaMetric === 'boolean') {
       this.settings.showGoalBarOnLaMetric = showGoalBarOnLaMetric;
+    }
+    if (typeof notifyOnFinish === 'boolean') {
+      this.settings.notifyOnFinish = notifyOnFinish;
     }
     try {
       if (!fs.existsSync(DATA_DIR)) {
@@ -350,6 +360,7 @@ class AntigravityTokenService {
         mode: this.settings.mode,
         quotaPercent: this.settings.quotaPercent,
         quotaLabel: this.settings.quotaLabel,
+        notifyOnFinish: this.settings.notifyOnFinish,
         dailyBudgetTokens,
         percentUsed,
         percentRemaining,
@@ -378,6 +389,7 @@ class AntigravityTokenService {
       return {
         available: false,
         error: err.message,
+        notifyOnFinish: this.settings.notifyOnFinish,
         dailyBudgetTokens,
         percentUsed: 0,
         percentRemaining: 100,
@@ -400,13 +412,139 @@ class AntigravityTokenService {
   }
 
   /**
-   * Restituisce i 3 frame ufficiali ottimizzati per My Data DIY:
+   * Invia una notifica sul LaMetric TIME quando Antigravity ha completato un lavoro
+   * (es. "AGY HA FINITO! CONTROLLA IL PC").
+   */
+  async sendTaskFinishedNotification(lametricClient, customMessage = null) {
+    const m = this.getMetrics(false);
+    const text = customMessage || 'AGY HA FINITO! CONTROLLA IL PC';
+
+    const result = await lametricClient.sendNotification({
+      priority: 'info',
+      icon_type: 'info',
+      lifeTime: 90000,
+      model: {
+        cycles: 3,
+        frames: [
+          {
+            icon: m.ringIconDataUri,
+            text
+          },
+          {
+            icon: m.ringIconDataUri,
+            text: `QUOTA ${m.percentRemaining}% • OGGI ${m.formatted.today}`
+          }
+        ],
+        sound: {
+          category: 'notifications',
+          id: 'positive1',
+          repeat: 1
+        }
+      }
+    });
+
+    logger.info('INTEGRAZIONI', `Notifica fine lavoro Antigravity inviata al LaMetric: "${text}"`);
+    return { text, result };
+  }
+
+  /**
+   * Monitora il file transcript.jsonl attivo e invia automaticamente una notifica al LaMetric
+   * appena Antigravity termina il suo turno di lavoro (step PLANNER_RESPONSE finale senza tool_calls).
+   */
+  startCompletionWatcher(lametricClient) {
+    if (this.watcherInterval) clearInterval(this.watcherInterval);
+
+    const checkLatestStep = () => {
+      const brainDir = getAntigravityBrainDir();
+      if (!brainDir) return null;
+
+      let latestMtime = 0;
+      let latestConvId = null;
+      let latestPath = null;
+
+      try {
+        for (const d of fs.readdirSync(brainDir)) {
+          const p = path.join(brainDir, d, '.system_generated', 'logs', 'transcript.jsonl');
+          if (fs.existsSync(p)) {
+            const st = fs.statSync(p);
+            if (st.mtimeMs > latestMtime) {
+              latestMtime = st.mtimeMs;
+              latestConvId = d;
+              latestPath = p;
+            }
+          }
+        }
+        if (!latestPath) return null;
+
+        const content = fs.readFileSync(latestPath, 'utf8').trim();
+        if (!content) return null;
+        const lines = content.split(/\r?\n/);
+        const lastLine = lines[lines.length - 1];
+        const entry = JSON.parse(lastLine);
+        return { convId: latestConvId, entry };
+      } catch {
+        return null;
+      }
+    };
+
+    // Inizializza lo stato attuale all'avvio per non inviare notifiche vecchie
+    const initial = checkLatestStep();
+    if (initial && initial.entry) {
+      this.lastSeenStepKey = `${initial.convId}:${initial.entry.step_index}`;
+    }
+
+    this.watcherInterval = setInterval(async () => {
+      if (!this.settings.notifyOnFinish) return;
+
+      const current = checkLatestStep();
+      if (!current || !current.entry) return;
+
+      const { convId, entry } = current;
+      const stepKey = `${convId}:${entry.step_index}:${entry.status}`;
+
+      // Se Antigravity sta lavorando (input utente o chiamata tool in corso)
+      const hasTools = Array.isArray(entry.tool_calls) && entry.tool_calls.length > 0;
+      if (entry.type === 'USER_INPUT' || hasTools || entry.status !== 'DONE') {
+        this.wasWorkingInCurrentTurn = true;
+        this.lastSeenStepKey = stepKey;
+        return;
+      }
+
+      // Se lo step è PLANNER_RESPONSE con status DONE e NESSUNA tool_call -> Antigravity ha finito!
+      if (
+        entry.type === 'PLANNER_RESPONSE' &&
+        entry.status === 'DONE' &&
+        !hasTools &&
+        this.lastSeenStepKey !== stepKey
+      ) {
+        this.lastSeenStepKey = stepKey;
+        if (this.wasWorkingInCurrentTurn) {
+          this.wasWorkingInCurrentTurn = false;
+          try {
+            await this.sendTaskFinishedNotification(lametricClient, 'AGY HA FINITO! CONTROLLA IL PC');
+          } catch (err) {
+            logger.warn('INTEGRAZIONI', 'Errore invio notifica automatica fine lavoro Antigravity', {
+              error: err.message
+            });
+          }
+        }
+      }
+    }, 3500);
+
+    if (this.watcherInterval.unref) {
+      this.watcherInterval.unref();
+    }
+  }
+
+  /**
+   * Restituisce i frame ufficiali ottimizzati per My Data DIY:
    * 1. Barretta circolare verde 8x8 + % rimanente di utilizzo (con barra progresso goalData)
    * 2. Quanti token sono stati utilizzati OGGI
    * 3. Quanti token sono stati utilizzati in TOTALE
+   * 4. Quotazione ETF Vanguard LifeStrategy 60% (VNGA60.MI) in EUR
    */
   buildOptimalLaMetricFrames() {
-    const m = this.getMetrics(true);
+    this.getMetrics(true);
     return [
       {
         icon: '{{antigravity_ring_icon}}',
@@ -427,6 +565,11 @@ class AntigravityTokenService {
         icon: 'i34',
         text: 'TOT {{antigravity_total}}',
         duration: 4500
+      },
+      {
+        icon: '{{vnga60_icon}}',
+        text: '{{vnga60_full}}',
+        duration: 5000
       }
     ];
   }

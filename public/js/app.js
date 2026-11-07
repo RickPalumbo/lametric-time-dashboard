@@ -341,7 +341,9 @@ async function initDashboard() {
       refreshNotifications(),
       refreshMyDataConfig(),
       refreshLogs(),
-      refreshAntigravityMetrics(true)
+      refreshAntigravityMetrics(true),
+      refreshTodoSummary(),
+      refreshEtfQuote()
     ]);
   } catch (err) {
     showToast(`Errore di inizializzazione: ${err.message}`, 'error');
@@ -983,16 +985,106 @@ async function refreshAntigravityMetrics(updateSimulator = false) {
     setText('agy-token-total', `${m.formatted.total} (${m.totalTokens.toLocaleString('it-IT')})`);
     setText('agy-token-display', m.formatted.displayShort);
 
-    // 4. Sincronizza input quota
+    // 4. Sincronizza input quota e interruttore notifica fine lavoro
     const quotaInput = document.getElementById('agy-quota-input');
     if (quotaInput && m.quotaPercent !== undefined) {
       quotaInput.value = String(m.quotaPercent);
+    }
+    const notifyFinishChk = document.getElementById('agy-notify-finish');
+    if (notifyFinishChk && typeof m.notifyOnFinish === 'boolean') {
+      notifyFinishChk.checked = m.notifyOnFinish;
     }
 
     // 5. Se richiesto (es. all'avvio o al cambio budget), mostra subito sul simulatore LED 37x8
     if (updateSimulator) {
       state.ledPreview.agyCycleIndex = 0;
       cycleAntigravityPreview(false);
+    }
+  } catch {
+    // Silenzioso
+  }
+}
+
+// ============================================================================
+// MICROSOFT TO DO & ETF VANGUARD LIFESTRATEGY 60% (VNGA60.MI)
+// ============================================================================
+async function refreshTodoSummary() {
+  try {
+    const res = await apiCall('/api/integrations/todo');
+    const todo = res.todo;
+    if (!todo) return;
+
+    const badge = document.getElementById('todo-status-badge');
+    if (badge) {
+      badge.textContent = todo.available ? 'Connesso al PC' : 'Non trovato';
+      badge.className = `cap-badge ${todo.available ? 'cap-supported' : 'cap-setup'}`;
+    }
+
+    const todayBox = document.getElementById('todo-today-list');
+    if (todayBox) {
+      if (!todo.todayTasks || todo.todayTasks.length === 0) {
+        todayBox.innerHTML = '<span style="color:var(--text-muted)">Nessun impegno per oggi 🎉</span>';
+      } else {
+        todayBox.innerHTML = todo.todayTasks
+          .map(
+            (t) =>
+              `<div style="margin-bottom:4px;">• <strong>${escapeHtml(t.title)}</strong> ${
+                t.isOverdue ? '<small style="color:#fbbf24">(in scadenza)</small>' : ''
+              }</div>`
+          )
+          .join('');
+      }
+    }
+
+    const upBox = document.getElementById('todo-upcoming-list');
+    if (upBox) {
+      if (!todo.upcomingTasks || todo.upcomingTasks.length === 0) {
+        upBox.innerHTML = '<span style="color:var(--text-muted)">Nessun impegno nei prossimi giorni</span>';
+      } else {
+        upBox.innerHTML = todo.upcomingTasks
+          .map(
+            (t) =>
+              `<div style="margin-bottom:4px;">• <code>${escapeHtml(t.dueDateFormatted)}</code> <strong>${escapeHtml(
+                t.title
+              )}</strong></div>`
+          )
+          .join('');
+      }
+    }
+
+    if (todo.settings) {
+      const hrToggle = document.getElementById('todo-hourly-toggle');
+      const upToggle = document.getElementById('todo-upcoming-toggle');
+      const mHr = document.getElementById('todo-morning-hour');
+      const eHr = document.getElementById('todo-evening-hour');
+      if (hrToggle) hrToggle.checked = Boolean(todo.settings.hourlyTodayEnabled);
+      if (upToggle) upToggle.checked = Boolean(todo.settings.dailyUpcomingEnabled);
+      if (mHr) mHr.value = todo.settings.morningHour ?? 10;
+      if (eHr) eHr.value = todo.settings.eveningHour ?? 20;
+    }
+  } catch {
+    // Silenzioso
+  }
+}
+
+async function refreshEtfQuote() {
+  try {
+    const res = await apiCall('/api/integrations/etf');
+    const q = res.etf;
+    if (!q) return;
+
+    setText('etf-price', `${q.price.toFixed(2)} €`);
+    setText('etf-prev-close', `Chiusura prec.: ${q.previousClose.toFixed(2)} €`);
+
+    const chgEl = document.getElementById('etf-change');
+    if (chgEl) {
+      chgEl.textContent = q.formatted.changePct;
+      chgEl.style.color = q.isPositive ? '#6ee7b7' : '#fca5a5';
+    }
+
+    const iconImg = document.getElementById('etf-icon-img');
+    if (iconImg && q.iconDataUri) {
+      iconImg.src = q.iconDataUri;
     }
   } catch {
     // Silenzioso
@@ -1693,7 +1785,7 @@ function bindEventListeners() {
       state.mydata = res.mydata;
       renderMyDataSection();
       showToast(
-        'Preset 3 Frame Token Antigravity (Barretta circolare verde + % + Oggi + Totale) salvato in My Data DIY!',
+        'Preset 4 Frame (Token Antigravity + ETF VNGA60.MI) salvato in My Data DIY!',
         'success'
       );
       await refreshLogs();
@@ -1704,6 +1796,124 @@ function bindEventListeners() {
 
   document.getElementById('btn-agy-add-mydata')?.addEventListener('click', applyAntigravityPresetToMyData);
   document.getElementById('btn-reset-agy-preset')?.addEventListener('click', applyAntigravityPresetToMyData);
+
+  // Interruttore e test notifica fine lavoro Antigravity
+  document.getElementById('agy-notify-finish')?.addEventListener('change', async (e) => {
+    try {
+      await apiCall('/api/integrations/antigravity/settings', {
+        method: 'POST',
+        body: { notifyOnFinish: e.target.checked }
+      });
+      showToast(
+        e.target.checked
+          ? 'Avviso automatico attivato: il LaMetric ti avviserà appena Antigravity finisce di lavorare!'
+          : 'Avviso automatico di fine lavoro disattivato.',
+        'info'
+      );
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-test-agy-finish')?.addEventListener('click', async () => {
+    try {
+      const res = await apiCall('/api/integrations/antigravity/task-finished', {
+        method: 'POST',
+        body: { message: 'AGY HA FINITO! CONTROLLA IL PC' }
+      });
+      setLedPreview({
+        text: res.text || 'AGY HA FINITO!',
+        customIconGrid: state.antigravity?.ringHexGrid || null,
+        caption: `Notifica inviata: ${res.text}`
+      });
+      showToast('Avviso "AGY HA FINITO! CONTROLLA IL PC" inviato al LaMetric!', 'success');
+      await refreshLogs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Microsoft To Do Event Listeners
+  document.getElementById('btn-todo-refresh')?.addEventListener('click', async () => {
+    await refreshTodoSummary();
+    showToast('Elenco impegni Microsoft To Do aggiornato.', 'success');
+  });
+
+  const saveTodoSettings = async () => {
+    try {
+      const hourlyTodayEnabled = document.getElementById('todo-hourly-toggle')?.checked ?? true;
+      const dailyUpcomingEnabled = document.getElementById('todo-upcoming-toggle')?.checked ?? true;
+      const morningHour = Number(document.getElementById('todo-morning-hour')?.value ?? 10);
+      const eveningHour = Number(document.getElementById('todo-evening-hour')?.value ?? 20);
+      await apiCall('/api/integrations/todo/settings', {
+        method: 'POST',
+        body: { hourlyTodayEnabled, dailyUpcomingEnabled, morningHour, eveningHour }
+      });
+      await refreshTodoSummary();
+      showToast('Programmazione oraria Microsoft To Do salvata!', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  document.getElementById('btn-todo-save-settings')?.addEventListener('click', saveTodoSettings);
+  document.getElementById('todo-hourly-toggle')?.addEventListener('change', saveTodoSettings);
+  document.getElementById('todo-upcoming-toggle')?.addEventListener('change', saveTodoSettings);
+
+  document.getElementById('btn-todo-notify-today')?.addEventListener('click', async () => {
+    try {
+      const res = await apiCall('/api/integrations/todo/notify-today', { method: 'POST' });
+      const firstTitle = res.summary?.formatted?.firstToday || 'IMPEGNI OGGI';
+      setLedPreview({
+        text: firstTitle.toUpperCase(),
+        icon: 'i120',
+        caption: `Microsoft To Do (Oggi): ${firstTitle}`
+      });
+      showToast('Impegni di oggi inviati al display del LaMetric!', 'success');
+      await refreshLogs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-todo-notify-upcoming')?.addEventListener('click', async () => {
+    try {
+      const res = await apiCall('/api/integrations/todo/notify-upcoming', { method: 'POST' });
+      const firstUp = res.summary?.formatted?.firstUpcoming || 'PROSSIMI GIORNI';
+      setLedPreview({
+        text: firstUp.toUpperCase(),
+        icon: 'i87',
+        caption: `Microsoft To Do (Prossimi Giorni): ${firstUp}`
+      });
+      showToast('Impegni dei giorni successivi inviati al LaMetric!', 'success');
+      await refreshLogs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // ETF Vanguard LifeStrategy 60% (VNGA60.MI) Event Listeners
+  document.getElementById('btn-etf-refresh')?.addEventListener('click', async () => {
+    await refreshEtfQuote();
+    await refreshMyDataConfig();
+    showToast('Quotazione VNGA60.MI aggiornata da Borsa Italiana!', 'success');
+  });
+
+  document.getElementById('btn-etf-notify')?.addEventListener('click', async () => {
+    try {
+      const res = await apiCall('/api/integrations/etf/notify', { method: 'POST' });
+      const disp = res.quote?.formatted?.displayLaMetric || 'VNGA60';
+      setLedPreview({
+        text: disp,
+        icon: 'i34',
+        caption: `ETF inviato al LaMetric: ${res.quote?.formatted?.displayFull || disp}`
+      });
+      showToast(`Quotazione VNGA60 (${res.quote?.formatted?.displayFull}) inviata al LaMetric!`, 'success');
+      await refreshLogs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
 
   // Filtri e pulsanti Log
   document.getElementById('log-filter-level')?.addEventListener('change', refreshLogs);

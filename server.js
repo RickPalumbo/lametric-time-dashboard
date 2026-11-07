@@ -17,6 +17,8 @@ const { myDataDiyService } = require('./src/services/myDataDiyService');
 const zapierModule = require('./src/integrations/zapier');
 const homeAssistantModule = require('./src/integrations/homeAssistant');
 const antigravityService = require('./src/integrations/antigravity');
+const microsoftTodoService = require('./src/integrations/microsoftTodo');
+const etfService = require('./src/integrations/etfService');
 const { checkLocalNetworkAccess } = require('./src/middleware/localNetworkOnly');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -430,6 +432,55 @@ function createAppServer() {
         return;
       }
 
+      if (method === 'POST' && pathname === '/api/integrations/antigravity/task-finished') {
+        const body = await readJsonBody(req);
+        const out = await antigravityService.sendTaskFinishedNotification(
+          lametricClient,
+          body.message || 'AGY HA FINITO! CONTROLLA IL PC'
+        );
+        sendJson(res, 200, { ok: true, ...out });
+        return;
+      }
+
+      // --- MICROSOFT TO DO (IMPEGNI OGGI OGNI ORA + PROSSIMI GIORNI MATTINA/SERA) ---
+      if (method === 'GET' && pathname === '/api/integrations/todo') {
+        const summary = microsoftTodoService.getTasksSummary();
+        sendJson(res, 200, { ok: true, todo: summary });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/integrations/todo/settings') {
+        const body = await readJsonBody(req);
+        const summary = microsoftTodoService.updateSettings(body);
+        sendJson(res, 200, { ok: true, todo: summary });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/integrations/todo/notify-today') {
+        const out = await microsoftTodoService.sendTodayNotification(lametricClient);
+        sendJson(res, 200, { ok: true, ...out });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/integrations/todo/notify-upcoming') {
+        const out = await microsoftTodoService.sendUpcomingNotification(lametricClient);
+        sendJson(res, 200, { ok: true, ...out });
+        return;
+      }
+
+      // --- ETF VANGUARD LIFESTRATEGY 60% EQUITY UCITS ETF (EUR) ACC (VNGA60.MI) ---
+      if (method === 'GET' && pathname === '/api/integrations/etf') {
+        const quote = await etfService.refreshQuote();
+        sendJson(res, 200, { ok: true, etf: quote });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/integrations/etf/notify') {
+        const out = await etfService.sendQuoteNotification(lametricClient);
+        sendJson(res, 200, { ok: true, ...out });
+        return;
+      }
+
       // --- REGISTRO LOCALE OPERAZIONI ED ERRORI (SENZA SEGRETI) ---
       if (method === 'GET' && pathname === '/api/logs') {
         const level = parsedUrl.searchParams.get('level') || 'ALL';
@@ -486,6 +537,11 @@ if (require.main === module) {
 
   server.listen(port, host, () => {
     const lanIps = myDataDiyService.getLocalLanIps();
+    // Avvia i servizi automatici in background (To Do ogni ora + 10:00/20:00, ETF VNGA60.MI, Watcher fine lavoro Antigravity)
+    microsoftTodoService.startScheduler(lametricClient);
+    etfService.startAutoRefresh();
+    antigravityService.startCompletionWatcher(lametricClient);
+
     logger.info('SISTEMA', `Dashboard LaMetric TIME (Pre-2022) avviata su http://localhost:${port}`, {
       host,
       port,

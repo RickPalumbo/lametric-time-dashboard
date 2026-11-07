@@ -3,6 +3,8 @@ const path = require('path');
 const os = require('os');
 const logger = require('./logger');
 const antigravityService = require('../integrations/antigravity');
+const etfService = require('../integrations/etfService');
+const microsoftTodoService = require('../integrations/microsoftTodo');
 
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const MYDATA_FILE = path.join(DATA_DIR, 'mydata.json');
@@ -104,6 +106,11 @@ class MyDataDiyService {
           icon: 'i34',
           text: 'TOT {{antigravity_total}}',
           duration: 4500
+        },
+        {
+          icon: '{{vnga60_icon}}',
+          text: '{{vnga60_full}}',
+          duration: 5000
         }
       ],
       stats: {
@@ -168,6 +175,8 @@ class MyDataDiyService {
     const uptimeMin = Math.floor(process.uptime() / 60);
 
     const agy = agyMetrics || antigravityService.getMetrics();
+    const etf = etfService.getQuoteSync();
+    const todo = /\{\{todo_/i.test(text) ? microsoftTodoService.getTasksSummary() : null;
 
     return text
       .replace(/\{\{antigravity_ring_icon\}\}/gi, agy?.ringIconDataUri || 'a3389')
@@ -179,6 +188,13 @@ class MyDataDiyService {
       .replace(/\{\{antigravity_today\}\}/gi, agy?.formatted?.today || '0')
       .replace(/\{\{antigravity_total\}\}/gi, agy?.formatted?.total || '0')
       .replace(/\{\{antigravity_total_raw\}\}/gi, (agy?.totalTokens || 0).toLocaleString('it-IT'))
+      .replace(/\{\{vnga60_icon\}\}/gi, etf?.iconDataUri || 'i34')
+      .replace(/\{\{vnga60_price\}\}/gi, etf?.formatted?.price || '36.90 EUR')
+      .replace(/\{\{vnga60_change\}\}/gi, etf?.formatted?.changePct || '0.0%')
+      .replace(/\{\{vnga60_full\}\}/gi, etf?.formatted?.displayLaMetric || 'VNGA60 36.90E')
+      .replace(/\{\{todo_today\}\}/gi, todo?.formatted?.todayText || 'OGGI: 0')
+      .replace(/\{\{todo_upcoming\}\}/gi, todo?.formatted?.upcomingText || 'PROSSIMI: 0')
+      .replace(/\{\{todo_count\}\}/gi, String(todo?.todayTasks?.length ?? 0))
       .replace(/\{\{ora\}\}/gi, ora)
       .replace(/\{\{data\}\}/gi, data)
       .replace(/\{\{hostname\}\}/gi, os.hostname())

@@ -199,17 +199,121 @@
                   📺 Mostra Ora sul LaMetric
                 </button>
                 <button type="button" id="btn-agy-add-mydata" class="btn btn-secondary">
-                  ✓ Imposta nei 3 Frame di My Data DIY
+                  ✓ Imposta nei 4 Frame di My Data DIY (Token + VNGA60)
                 </button>
               </div>
-              <p class="help-text" style="margin:6px 0 0; font-size:0.78rem;">
-                💡 <em>Nota:</em> Google Antigravity gestisce le quote tramite limiti a tempo (5h limit e Weekly limit) come mostrato nella finestra <em>Usage</em> del tuo IDE. Qui imposti la % reale che desideri visualizzare con l'anello verde, mentre i frame successivi mostrano i token effettivi scambiati oggi e in totale.
-              </p>
+
+              <!-- Notifica automatica quando Antigravity finisce di lavorare -->
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <label class="checkbox-inline" style="font-weight:600; color:#86efac;">
+                  <input type="checkbox" id="agy-notify-finish" checked />
+                  <span>🔔 Avvisa automaticamente sul LaMetric quando Antigravity ha finito di lavorare ("CONTROLLA IL PC")</span>
+                </label>
+                <button type="button" id="btn-test-agy-finish" class="btn btn-sm btn-outline">
+                  🔊 Testa Avviso "Ha Finito!"
+                </button>
+              </div>
             </div>
           </div>
 
         </div>
       </article>
+
+      <!-- SECONDA RIGA: MICROSOFT TO DO + ETF VANGUARD LIFESTRATEGY 60% (VNGA60) -->
+      <div class="grid-2">
+        <!-- 1. MICROSOFT TO DO -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>✅ Microsoft To Do — I Tuoi Impegni</h3>
+              <p class="help-text">Sincronizzato con l'app Microsoft To Do del tuo PC</p>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="todo-status-badge" class="cap-badge cap-supported">Connesso</span>
+              <button type="button" id="btn-todo-refresh" class="btn btn-secondary btn-sm">↻</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="token-stat-box" style="padding:10px;">
+              <span class="stat-label">📋 Impegni di OGGI / Da Fare</span>
+              <div id="todo-today-list" style="margin-top:6px; font-size:0.88rem; line-height:1.4;">Caricamento...</div>
+            </div>
+            <div class="token-stat-box" style="padding:10px;">
+              <span class="stat-label">📅 Prossimi Giorni</span>
+              <div id="todo-upcoming-list" style="margin-top:6px; font-size:0.88rem; line-height:1.4;">Caricamento...</div>
+            </div>
+          </div>
+
+          <div class="budget-bar" style="margin-bottom:10px;">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="todo-hourly-toggle" checked />
+              <span>⏰ Mostra <strong>impegni della giornata ogni ora</strong> (08:00 – 22:00)</span>
+            </label>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:4px;">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="todo-upcoming-toggle" checked />
+                <span>🌅 Mostra <strong>impegni dei giorni dopo</strong> alle ore:</span>
+              </label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="number" id="todo-morning-hour" min="0" max="23" value="10" style="width:58px; padding:4px 8px;" title="Ora mattina" />
+                <span>:00 e</span>
+                <input type="number" id="todo-evening-hour" min="0" max="23" value="20" style="width:58px; padding:4px 8px;" title="Ora sera" />
+                <span>:00</span>
+                <button type="button" id="btn-todo-save-settings" class="btn btn-sm btn-secondary">Salva Orari</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions" style="margin-top:0;">
+            <button type="button" id="btn-todo-notify-today" class="btn btn-primary btn-sm">
+              📺 Mostra Impegni di Oggi sul LaMetric
+            </button>
+            <button type="button" id="btn-todo-notify-upcoming" class="btn btn-secondary btn-sm">
+              📅 Mostra Impegni Giorni Dopo
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. VANGUARD LIFESTRATEGY 60% EQUITY UCITS ETF (EUR) ACC (VNGA60.MI) -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>📈 Vanguard LifeStrategy® 60% Equity UCITS ETF</h3>
+              <p class="help-text">(EUR) Accumulating • Ticker: <strong>VNGA60.MI</strong> • ISIN: <code>IE00BMVB5P51</code></p>
+            </div>
+            <button type="button" id="btn-etf-refresh" class="btn btn-secondary btn-sm">↻ Aggiorna</button>
+          </div>
+
+          <div class="token-stat-cards" style="grid-template-columns: 1fr 1fr; margin-bottom:12px;">
+            <div class="token-stat-box stat-green">
+              <span class="stat-label">Quotazione Attuale (EUR)</span>
+              <strong class="stat-big" id="etf-price">36.90 €</strong>
+              <small id="etf-prev-close">Chiusura prec.: 37.19 €</small>
+            </div>
+            <div class="token-stat-box">
+              <span class="stat-label">Variazione Giornaliera</span>
+              <strong class="stat-big" id="etf-change">-0.77%</strong>
+              <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                <img id="etf-icon-img" alt="Icona ETF 8x8" width="24" height="24" style="image-rendering:pixelated; border-radius:4px;" />
+                <small id="etf-updated-at">Borsa Italiana (Milano)</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="budget-bar" style="margin-bottom:10px;">
+            <small style="color:var(--text-muted);">
+              Incluso automaticamente nel <strong>Frame #4 di My Data DIY</strong> (<code>{{vnga60_full}}</code>) con l'icona del grafico 8×8.
+            </small>
+          </div>
+
+          <div class="card-actions" style="margin-top:0;">
+            <button type="button" id="btn-etf-notify" class="btn btn-primary btn-sm">
+              📺 Mostra Ora VNGA60 sul LaMetric
+            </button>
+          </div>
+        </article>
+      </div>
 
       <!-- SECONDA RIGA HOME: 3 Controlli Rapidi di uso quotidiano -->
       <div class="grid-3">

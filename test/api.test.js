@@ -163,6 +163,20 @@ test('4. Test end-to-end del server Dashboard in Modalità Demo e con Mock LaMet
     assert.equal(feedRes.data.frames[0].goalData?.unit, '%');
     assert.equal(feedRes.data.frames[1].text.startsWith('OGGI '), true);
     assert.equal(feedRes.data.frames[2].text.startsWith('TOT '), true);
+    assert.equal(feedRes.data.frames[3].text.startsWith('VNGA60 '), true);
+
+    // 4.1b Verifica integrazione Microsoft To Do e ETF VNGA60.MI
+    const todoRes = await requestJson(baseUrl, '/api/integrations/todo');
+    assert.equal(todoRes.status, 200);
+    assert.equal(todoRes.data.ok, true);
+    assert.equal(Array.isArray(todoRes.data.todo.todayTasks), true);
+    assert.equal(Array.isArray(todoRes.data.todo.upcomingTasks), true);
+
+    const etfRes = await requestJson(baseUrl, '/api/integrations/etf');
+    assert.equal(etfRes.status, 200);
+    assert.equal(etfRes.data.ok, true);
+    assert.equal(etfRes.data.etf.symbol, 'VNGA60.MI');
+    assert.equal(typeof etfRes.data.etf.price, 'number');
 
     // 4.2 Verifica che le integrazioni disabilitate non inviino nulla
     await requestJson(baseUrl, '/api/config/integrations', {
