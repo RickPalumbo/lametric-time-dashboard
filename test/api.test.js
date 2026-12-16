@@ -94,11 +94,13 @@ test('4. Test end-to-end del server Dashboard in Modalità Demo e con Mock LaMet
   const fs = require('fs');
   const path = require('path');
   const dataDir = path.join(__dirname, '..', 'data');
-  const cfgFile = path.join(dataDir, 'config.json');
-  const secFile = path.join(dataDir, 'secrets.enc.json');
-
-  const origCfg = fs.existsSync(cfgFile) ? fs.readFileSync(cfgFile, 'utf8') : null;
-  const origSec = fs.existsSync(secFile) ? fs.readFileSync(secFile, 'utf8') : null;
+  const trackedFiles = ['config.json', 'secrets.enc.json', 'secret.key', 'logs.json'].map((name) => {
+    const filePath = path.join(dataDir, name);
+    return {
+      filePath,
+      original: fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null
+    };
+  });
 
   // Avvia un server Mock che simula il firmware reale di un LaMetric TIME pre-2022 sulla porta locale
   let lastMockAuthHeader = null;
@@ -232,11 +234,12 @@ test('4. Test end-to-end del server Dashboard in Modalità Demo e con Mock LaMet
     assert.equal(actionRes.status, 200);
     assert.equal(lastMockAction.id, 'radio.play');
   } finally {
-    if (origCfg !== null) {
-      fs.writeFileSync(cfgFile, origCfg, 'utf8');
-    }
-    if (origSec !== null) {
-      fs.writeFileSync(secFile, origSec, 'utf8');
+    for (const { filePath, original } of trackedFiles) {
+      if (original !== null) {
+        fs.writeFileSync(filePath, original, 'utf8');
+      } else if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
     }
     await new Promise((resolve) => appServer.close(resolve));
     await new Promise((resolve) => mockLametric.close(resolve));
