@@ -8,38 +8,8 @@
  * per il display del LaMetric TIME.
  */
 
-const zlib = require('zlib');
 const logger = require('../services/logger');
-
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) {
-      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function makePngChunk(type, data) {
-  const typeBuf = Buffer.from(type, 'ascii');
-  const lenBuf = Buffer.alloc(4);
-  lenBuf.writeUInt32BE(data.length, 0);
-  const crcInput = Buffer.concat([typeBuf, data]);
-  const crcBuf = Buffer.alloc(4);
-  crcBuf.writeUInt32BE(crc32(crcInput), 0);
-  return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
-}
+const { encodeRgbaPng8x8 } = require('../utils/png8x8');
 
 /**
  * Genera un'icona PNG 8x8 con mini-grafico azionario (verde se >= 0, rosso/ambra se < 0).
@@ -60,48 +30,21 @@ function generateStockTrendIcon(isPositive = true) {
     }
   }
 
-  const rawScanlines = Buffer.alloc(8 * (1 + 8 * 4));
-  let offset = 0;
-  for (let r = 0; r < 8; r++) {
-    rawScanlines[offset++] = 0;
-    for (let c = 0; c < 8; c++) {
-      const [red, green, blue] = grid[r][c];
-      rawScanlines[offset++] = red;
-      rawScanlines[offset++] = green;
-      rawScanlines[offset++] = blue;
-      rawScanlines[offset++] = red === 0 && green === 0 && blue === 0 ? 0 : 255;
-    }
-  }
-
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(8, 0);
-  ihdr.writeUInt32BE(8, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-
-  const idatData = zlib.deflateSync(rawScanlines);
-  const pngBuffer = Buffer.concat([
-    signature,
-    makePngChunk('IHDR', ihdr),
-    makePngChunk('IDAT', idatData),
-    makePngChunk('IEND', Buffer.alloc(0))
-  ]);
-
-  return `data:image/png;base64,${pngBuffer.toString('base64')}`;
+  return encodeRgbaPng8x8(grid).dataUri;
 }
 
 class EtfService {
   constructor() {
-    this.symbol = 'VNGA60.MI';
-    this.isin = 'IE00BMVB5P51';
-    this.fullName = 'Vanguard LifeStrategy® 60% Equity UCITS ETF (EUR) Accumulating';
+    this.symbol = (process.env.ETF_SYMBOL || 'VNGA60.MI').trim();
+    this.shortSymbol = (process.env.ETF_SHORT_SYMBOL || this.symbol.split('.')[0]).trim().slice(0, 10);
+    this.isin = (process.env.ETF_ISIN || 'IE00BMVB5P51').trim();
+    this.fullName = (process.env.ETF_NAME || 'Vanguard LifeStrategy® 60% Equity UCITS ETF (EUR) Accumulating').trim();
     this.cachedQuote = {
       available: true,
-      symbol: 'VNGA60.MI',
-      shortSymbol: 'VNGA60',
-      isin: 'IE00BMVB5P51',
-      name: 'Vanguard LifeStrategy® 60% Equity UCITS ETF (EUR) Acc',
+      symbol: this.symbol,
+      shortSymbol: this.shortSymbol,
+      isin: this.isin,
+      name: this.fullName,
       currency: 'EUR',
       price: 36.9,
       previousClose: 37.185,
@@ -113,7 +56,7 @@ class EtfService {
       formatted: {
         price: '36.90 EUR',
         changePct: '-0.77%',
-        displayLaMetric: 'VNGA60 36.90E -0.8%',
+        displayLaMetric: `${this.shortSymbol} 36.90E -0.8%`,
         displayFull: '36.90 € (-0.77%)'
       },
       updatedAt: new Date().toISOString()
@@ -139,6 +82,7 @@ class EtfService {
         this.symbol
       )}?interval=1d&range=15d`;
       const res = await fetch(url, {
+        signal: AbortSignal.timeout(5000),
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
           Accept: 'application/json'
@@ -152,7 +96,7 @@ class EtfService {
       const data = await res.json();
       const result = data?.chart?.result?.[0];
       if (!result || !result.meta) {
-        throw new Error('Risposta Yahoo Finance non valida per VNGA60.MI');
+        throw new Error(`Risposta Yahoo Finance non valida per ${this.symbol}`);
       }
 
       const meta = result.meta;
@@ -173,7 +117,7 @@ class EtfService {
       this.cachedQuote = {
         available: true,
         symbol: this.symbol,
-        shortSymbol: 'VNGA60',
+        shortSymbol: this.shortSymbol,
         isin: this.isin,
         name: this.fullName,
         currency: meta.currency || 'EUR',
@@ -187,7 +131,7 @@ class EtfService {
         formatted: {
           price: `${priceStr} EUR`,
           changePct: pctStr,
-          displayLaMetric: `VNGA60 ${priceStr}E ${shortPctStr}`,
+          displayLaMetric: `${this.shortSymbol} ${priceStr}E ${shortPctStr}`,
           displayFull: `${priceStr} € (${pctStr})`
         },
         updatedAt: new Date().toISOString()
@@ -195,7 +139,7 @@ class EtfService {
       this.lastFetchMs = Date.now();
       return this.cachedQuote;
     } catch (err) {
-      logger.warn('INTEGRAZIONI', `Impossibile aggiornare quotazione VNGA60.MI: ${err.message}`);
+      logger.warn('INTEGRAZIONI', `Impossibile aggiornare quotazione ${this.symbol}: ${err.message}`);
       return this.cachedQuote;
     }
   }
@@ -205,7 +149,7 @@ class EtfService {
     const frames = [
       {
         icon: q.iconDataUri,
-        text: `VNGA60 ${q.price.toFixed(2)} EUR`
+        text: `${this.shortSymbol} ${q.price.toFixed(2)} EUR`
       },
       {
         icon: q.iconDataUri,
@@ -239,4 +183,7 @@ class EtfService {
   }
 }
 
-module.exports = new EtfService();
+const etfService = new EtfService();
+etfService.generateStockTrendIcon = generateStockTrendIcon;
+
+module.exports = etfService;

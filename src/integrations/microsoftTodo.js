@@ -18,6 +18,14 @@ const logger = require('../services/logger');
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const TODO_SETTINGS_FILE = path.join(DATA_DIR, 'todo-settings.json');
 
+function loadDatabaseSync() {
+  try {
+    return require('node:sqlite').DatabaseSync || null;
+  } catch {
+    return null;
+  }
+}
+
 function findMicrosoftTodoDbPath() {
   if (process.env.MS_TODO_DB_PATH && fs.existsSync(process.env.MS_TODO_DB_PATH)) {
     return process.env.MS_TODO_DB_PATH;
@@ -168,7 +176,22 @@ class MicrosoftTodoService {
     }
 
     try {
-      const { DatabaseSync } = require('node:sqlite');
+      const DatabaseSync = loadDatabaseSync();
+      if (!DatabaseSync) {
+        return {
+          available: false,
+          error: 'Built-in node:sqlite requires Node.js >= 22.5.0.',
+          settings: this.settings,
+          todayTasks: [],
+          upcomingTasks: [],
+          allActiveTasks: [],
+          formatted: {
+            todayText: 'TODO N/D',
+            upcomingText: 'TODO N/D',
+            shortSummary: 'TODO N/D'
+          }
+        };
+      }
       const db = new DatabaseSync(dbPath, { readOnly: true });
 
       const folders = db

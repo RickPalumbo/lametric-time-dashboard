@@ -1,12 +1,16 @@
-# File di ambiente con credenziali e segreti
+# Environment files containing credentials and secrets
 .env
 .env.local
+.env.*.local
 
-# Archivio locale cifrato, configurazioni personali e log operativi
+# Encrypted local store, user settings, and operational logs
 data/*
 !data/.gitkeep
 
-# Dipendenze e file di sistema
+# Dependencies, logs, coverage, and OS/IDE artifacts
 node_modules/
+*.log
+coverage/
+.vscode/
 Thumbs.db
 .DS_Store

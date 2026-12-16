@@ -1,15 +1,37 @@
 {
-  "name": "lametric-time-pre2022-dashboard",
+  "name": "lametric-time-dashboard",
   "version": "1.0.0",
-  "description": "Dashboard web locale in italiano per il controllo e la personalizzazione di LaMetric TIME (modelli precedenti al 2022) tramite API ufficiale v2 e My Data DIY.",
+  "description": "Zero-dependency local web dashboard, 37x8 LED simulator, and telemetry hub for pre-2022 LaMetric TIME devices via Local API v2 and My Data DIY.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/syntax-check.js"
   },
   "engines": {
     "node": ">=18.0.0"
   },
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RickPalumbo/lametric-time-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RickPalumbo/lametric-time-dashboard/issues"
+  },
+  "homepage": "https://github.com/RickPalumbo/lametric-time-dashboard#readme",
+  "keywords": [
+    "lametric",
+    "lametric-time",
+    "iot",
+    "dashboard",
+    "local-api",
+    "my-data-diy",
+    "zero-dependencies",
+    "nodejs",
+    "led-matrix",
+    "home-assistant",
+    "telemetry"
+  ],
+  "author": "Riccardo Palumbo",
   "license": "MIT"
 }
